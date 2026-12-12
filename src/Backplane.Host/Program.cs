@@ -1,13 +1,12 @@
 using System.Reflection;
 using Backplane.Host;
-using Backplane.Host.Components;
+using Backplane.Modules.Bookmarks;
 using Backplane.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+builder.AddBackplane(backplane => backplane.AddModule<BookmarksModule>());
 
 var app = builder.Build();
 
@@ -20,9 +19,7 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapBackplane();
 app.MapDefaultEndpoints();
 app.MapGet("/version", () =>
 {

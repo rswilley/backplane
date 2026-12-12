@@ -1,3 +1,24 @@
+:root {
+    --color-text: #1b1f23;
+    --color-text-muted: #57606a;
+    --color-surface: #f6f8fa;
+    --color-border: #d0d7de;
+    --color-link: #0969da;
+    --color-danger: #b32121;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --radius: 0.5rem;
+    --sidebar-width: 12rem;
+    --column-small-width: 18rem;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--color-text);
+}
+
 h1:focus {
     outline: none;
 }

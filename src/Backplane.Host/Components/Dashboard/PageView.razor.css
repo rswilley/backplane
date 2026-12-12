@@ -1,0 +1,20 @@
+.columns {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.column-small {
+    flex: 0 0 var(--column-small-width);
+}
+
+.column-full {
+    flex: 1 1 0;
+}

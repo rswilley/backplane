@@ -1,0 +1,9 @@
+@attribute [Widget("bookmarks")]
+@inherits DashboardWidget<BookmarksWidgetSettings>
+
+<ul class="bookmarks">
+    @foreach (var link in Settings.Links)
+    {
+        <li><a href="@link.Url" rel="noopener noreferrer">@link.Title</a></li>
+    }
+</ul>

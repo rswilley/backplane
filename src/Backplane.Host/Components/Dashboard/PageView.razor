@@ -1,0 +1,18 @@
+<h1>@Page.Title</h1>
+
+<div class="columns">
+    @foreach (var column in Page.Columns)
+    {
+        <div class="column column-@column.Size.ToString().ToLowerInvariant()">
+            @foreach (var widget in column.Widgets)
+            {
+                <WidgetTile Widget="widget" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public PageDefinition Page { get; set; } = null!;
+}

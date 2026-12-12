@@ -17,6 +17,10 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Host">
+    <PackageVersion Include="NetEscapades.Configuration.Yaml" Version="3.1.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Testing">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
