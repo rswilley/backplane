@@ -10,6 +10,7 @@ echo "- labels"
 label() { gh label create "$1" --repo "$repo" --color "$2" --description "$3" --force >/dev/null; }
 label "agent:plan"      "5319e7" "Owner only: the agent posts an implementation plan"
 label "agent:ready"     "1d76db" "Owner only: the agent implements the issue and opens a PR"
+label "agent:fix"       "1d76db" "Owner only: the agent addresses your PR comments since the last commit"
 label "agent:working"   "fbca04" "An agent run is in progress"
 label "review:changes"  "d93f0b" "The reviewer agent found blocking issues"
 label "review:passed"   "0e8a16" "The reviewer agent found no blocking issues"
