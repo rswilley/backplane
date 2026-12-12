@@ -36,9 +36,12 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
     steps:
       - name: Mark the pull request as in progress
+        id: start
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label agent:fix --add-label agent:working
+        run: |
+          echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label agent:fix --add-label agent:working
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,6 +90,11 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "claude[bot]"   # agent pull requests are opened by the Claude GitHub App
+          # The PR author is the Claude app, which the action can't confirm has write access, so by
+          # default it denies dotnet and every other command that runs the checkout's code. This job only
+          # runs on agent/* branches of this repository (fork PRs never reach it), and only accounts with
+          # write access can push those. See docs/standards/security.md.
+          restrict_untrusted_prs: "false"
           prompt: |
             You are the implementer for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
             The maintainer asked for changes.
@@ -109,6 +117,24 @@ jobs:
             --max-turns 150
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(dotnet restore:*),Bash(dotnet build:*),Bash(dotnet test:*),Bash(dotnet format:*),Bash(dotnet add:*),Bash(dotnet list:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*)"
             --disallowedTools "Bash(gh pr merge:*),Bash(gh pr review:*),Edit(.github/workflows/**),Write(.github/workflows/**)"
+
+      - name: Fail if the fixer changed nothing and said nothing
+        if: success() && steps.feedback.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SINCE: ${{ steps.start.outputs.at }}
+        # Reviewer verdict comments are also from claude[bot]; they don't count as the fixer's report.
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" --jq .commit.sha)
+          said=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq "[.[] | select(.user.login == \"claude[bot]\" and .created_at >= \"$SINCE\" and (.body | contains(\"**Verdict:\") | not))] | length" | jq -s add)
+          echo "Branch head: $head (was $HEAD_SHA). fixer comments since $SINCE: $said"
+          if [[ "$head" == "$HEAD_SHA" && "$said" == "0" ]]; then
+            echo "::error::The fixer pushed no commit and posted no comment."
+            exit 1
+          fi
 
       - name: Clear the in-progress label
         if: always()

@@ -62,6 +62,12 @@
   issues being opened, comments, or mentions from anyone.
 - The agent workflows allow exactly one bot, `claude[bot]`, so the reviewer and fixer can run on
   pull requests the implementer opened. Never widen `allowed_bots`, and never use `'*'`.
+- The two fixer jobs set `restrict_untrusted_prs: "false"`, because the action can't confirm that the
+  Claude app (the agent PRs' author) has write access, and would otherwise block `dotnet`. This is safe
+  only because those jobs run on `agent/*` branches of this repository alone, and only accounts with
+  write access can push there: today the owner and the Claude app. Before giving anyone else write
+  access, add a ruleset so that only the Claude app can push to `agent/*`. The reviewer keeps the
+  restriction, since it doesn't run code.
 - Never use `pull_request_target` together with a checkout of the pull request's code.
 - Pull requests from forks get no secrets. Outside contributors need approval before their
   workflows run.

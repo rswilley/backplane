@@ -85,6 +85,12 @@ Actions. They work, but without the factory's tool limits and prompts. Use `agen
 
 ### When it goes wrong
 
+- **A fixer finished without pushing or commenting:** the run fails with "The fixer pushed no commit
+  and posted no comment", and the PR gets a link to the run. Read the agent's log in that run.
+- **A label on an older PR starts nothing:** PR workflows run from the PR's test-merge commit, which
+  GitHub only rebuilds when something happens on the PR. After a workflow change lands on `main`, close
+  and reopen the PR (this doesn't touch its branch), then add the label again.
+
 - **The agent asks a question instead of opening a PR:** answer in a comment and add `agent:ready`
   again.
 - **The run fails:** the workflow comments on the issue with a link to the run. Fix the cause, then
