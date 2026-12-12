@@ -20,6 +20,12 @@ internal sealed class RssFeedLoader(HttpClient http, ILogger<RssFeedLoader> logg
             .Take(settings.Limit)
             .ToList();
         var failed = results.Where(r => r.Failed).Select(r => r.Name).ToList();
+        if (failed.Count == results.Length)
+        {
+            // Throwing lets the host keep the last good items and show its couldn't-refresh note.
+            throw new InvalidOperationException($"None of the feeds could be read: {string.Join(", ", failed)}.");
+        }
+
         return new RssFeedData(items, failed);
     }
 

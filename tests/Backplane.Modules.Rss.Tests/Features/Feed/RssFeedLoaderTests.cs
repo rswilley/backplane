@@ -79,7 +79,7 @@ public sealed class RssFeedLoaderTests
     }
 
     [Fact]
-    public async Task LoadAsync_WithResponseBodyOverTheLimit_TreatsTheFeedAsFailed()
+    public async Task LoadAsync_WithResponseBodyOverTheLimit_ThrowsSoTheHostKeepsOldData()
     {
         var padding = new string('x', RssFeedLoader.MaxResponseBytes);
         var loader = LoaderFor(new Dictionary<string, Func<HttpResponseMessage>>
@@ -87,13 +87,13 @@ public sealed class RssFeedLoaderTests
             ["https://a.example/feed"] = () => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new MemoryStream(Encoding.UTF8.GetBytes($"<rss><channel><title>{padding}</title></channel></rss>"))) },
         });
 
-        var data = await loader.LoadAsync(Settings(10, ("https://a.example/feed", "Huge")), TestContext.Current.CancellationToken);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(Settings(10, ("https://a.example/feed", "Huge")), TestContext.Current.CancellationToken));
 
-        Assert.Equal(["Huge"], data.FailedFeeds);
+        Assert.Contains("Huge", ex.Message);
     }
 
     [Fact]
-    public async Task LoadAsync_WithDeclaredContentLengthOverTheLimit_TreatsTheFeedAsFailed()
+    public async Task LoadAsync_WithDeclaredContentLengthOverTheLimit_ThrowsSoTheHostKeepsOldData()
     {
         var loader = LoaderFor(new Dictionary<string, Func<HttpResponseMessage>>
         {
@@ -105,22 +105,22 @@ public sealed class RssFeedLoaderTests
             },
         });
 
-        var data = await loader.LoadAsync(Settings(10, ("https://a.example/feed", "Liar")), TestContext.Current.CancellationToken);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(Settings(10, ("https://a.example/feed", "Liar")), TestContext.Current.CancellationToken));
 
-        Assert.Equal(["Liar"], data.FailedFeeds);
+        Assert.Contains("Liar", ex.Message);
     }
 
     [Fact]
-    public async Task LoadAsync_WhenTheHandlerRefusesAPrivateAddress_NamesTheFeedAsFailed()
+    public async Task LoadAsync_WhenTheHandlerRefusesAPrivateAddress_ThrowsSoTheHostKeepsOldData()
     {
         var loader = LoaderFor(new Dictionary<string, Func<HttpResponseMessage>>
         {
             ["http://10.0.0.5/feed"] = () => throw new HttpRequestException("'10.0.0.5' isn't a public address."),
         });
 
-        var data = await loader.LoadAsync(Settings(10, ("http://10.0.0.5/feed", "Internal")), TestContext.Current.CancellationToken);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(Settings(10, ("http://10.0.0.5/feed", "Internal")), TestContext.Current.CancellationToken));
 
-        Assert.Equal(["Internal"], data.FailedFeeds);
+        Assert.Contains("Internal", ex.Message);
     }
 
     [Fact]

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Backplane.Modules.Rss.Features.Feed;
 
-/// <summary>Accepts only absolute http or https URLs, so a bookmark can't be a <c>javascript:</c> link.</summary>
+/// <summary>Accepts only absolute http or https URLs, so a feed can't be a <c>javascript:</c> link.</summary>
 [AttributeUsage(AttributeTargets.Property)]
 internal sealed class HttpUrlAttribute : ValidationAttribute
 {
