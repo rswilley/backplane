@@ -26,17 +26,22 @@ jobs:
       && github.event.sender.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # GH_TOKEN (the read-only workflow token) is set only on the workflow's own steps. The agent
+    # steps must use the Claude GitHub App's token, which the action provides.
     env:
-      GH_TOKEN: ${{ github.token }}
       ISSUE: ${{ github.event.issue.number }}
       TRIGGER_LABEL: ${{ github.event.label.name }}
     steps:
       - name: Mark the issue as in progress
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --add-label agent:working --remove-label "$TRIGGER_LABEL"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Don't store the read-only workflow token in git's config: the agent pushes with the app's token.
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: env.TRIGGER_LABEL == 'agent:ready'
@@ -111,10 +116,14 @@ jobs:
 
       - name: Clear the in-progress label
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label agent:working
 
       - name: Report a failed run on the issue
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" \
             --body "The agent run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
