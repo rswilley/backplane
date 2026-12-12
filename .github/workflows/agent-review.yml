@@ -37,8 +37,8 @@ jobs:
     outputs:
       verdict: ${{ steps.verdict.outputs.verdict }}
       fix: ${{ steps.verdict.outputs.fix }}
-    env:
-      GH_TOKEN: ${{ github.token }}
+    # GH_TOKEN is set only on the verdict step. The reviewer must comment with the Claude GitHub
+    # App's token, so its comments come from claude[bot], which the verdict step looks for.
     steps:
       - name: Record the start time
         id: start
@@ -47,6 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Review
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
@@ -78,6 +79,7 @@ jobs:
       - name: Read the verdict and label the pull request
         id: verdict
         env:
+          GH_TOKEN: ${{ github.token }}
           SINCE: ${{ steps.start.outputs.at }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           OWNER: ${{ github.repository_owner }}
@@ -132,6 +134,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
+          # The fix agent pushes with the app's token, not the read-only workflow token.
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
