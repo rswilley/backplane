@@ -30,10 +30,19 @@ public sealed class HostSmokeTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<VersionResponse>(TestContext.Current.CancellationToken);
         var expected = typeof(Program).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
         Assert.NotNull(body);
-        Assert.Equal(expected, body.Version);
+        Assert.Equal(VersionFormatter.StripBuildMetadata(expected), body.Version);
         Assert.DoesNotContain("+", body.Version, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("1.2.3+abc", "1.2.3")]
+    [InlineData("1.2.3", "1.2.3")]
+    [InlineData("1.2.3-beta.1+abc", "1.2.3-beta.1")]
+    public void StripBuildMetadata_WithInformationalVersion_RemovesCommitSuffix(string input, string expected)
+    {
+        Assert.Equal(expected, VersionFormatter.StripBuildMetadata(input));
     }
 
     [Fact]

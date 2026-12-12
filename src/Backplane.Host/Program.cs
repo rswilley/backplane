@@ -1,4 +1,5 @@
 using System.Reflection;
+using Backplane.Host;
 using Backplane.Host.Components;
 using Backplane.ServiceDefaults;
 
@@ -27,8 +28,7 @@ app.MapGet("/version", () =>
 {
     var informationalVersion = typeof(Program).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
-    var commitSeparator = informationalVersion.IndexOf('+', StringComparison.Ordinal);
-    var version = commitSeparator >= 0 ? informationalVersion[..commitSeparator] : informationalVersion;
+    var version = VersionFormatter.StripBuildMetadata(informationalVersion);
 
     return Results.Ok(new { version });
 });
