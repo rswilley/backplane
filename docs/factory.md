@@ -15,6 +15,7 @@ issue ──(owner adds agent:ready)──────────────�
                  (at most 2 rounds, then human:review)                            │
                                                                                   ▼
                                                      human:review: maintainer approves and merges
+                                                     or comments + agent:fix ──▶ fixer pushes ──▶ reviewed again
 ```
 
 ## Labels
@@ -23,7 +24,8 @@ issue ──(owner adds agent:ready)──────────────�
 |---|---|---|
 | `agent:plan` | Owner, on an issue | The agent posts an implementation plan and changes nothing |
 | `agent:ready` | Owner, on an issue | The agent implements the issue and opens a pull request |
-| `agent:working` | Workflow | An agent run is in progress on this issue |
+| `agent:fix` | Owner, on an `agent/*` PR | The agent addresses your comments posted since the last commit |
+| `agent:working` | Workflow | An agent run is in progress on this issue or PR |
 | `review:changes` | Workflow | The reviewer found blocking issues |
 | `review:passed` | Workflow | The reviewer found no blocking issues |
 | `human:review` | Workflow | Waiting for the maintainer |
@@ -39,6 +41,7 @@ text or comment, starts nothing.
 |---|---|---|
 | [ci.yml](../.github/workflows/ci.yml) | Every PR and push to `main` | Format check, Release build, all tests. The required check is `Build and test` |
 | [agent-implement.yml](../.github/workflows/agent-implement.yml) | `agent:plan` or `agent:ready` added to an issue | Plans or implements the issue |
+| [agent-fix.yml](../.github/workflows/agent-fix.yml) | `agent:fix` added to an `agent/*` PR | Collects your comments since the last commit with [collect-pr-feedback.sh](../scripts/collect-pr-feedback.sh), plus the reviewer's findings, and fixes what you asked |
 | [agent-review.yml](../.github/workflows/agent-review.yml) | A non-draft PR from a branch in this repo is opened or updated | Reviews against [review-checklist.md](standards/review-checklist.md). If it requests changes on an `agent/*` branch, the fix job addresses them |
 
 All three agents use the
@@ -63,6 +66,19 @@ The agent can do only what the issue makes clear. Use the templates, and:
 - Use `agent:plan` for anything that isn't obvious, read the plan, and answer its questions in a
   comment before relabelling `agent:ready`.
 
+### Asking for changes on an agent PR
+
+1. Leave your feedback on the PR: inline comments, a review, or a PR comment. A short comment like
+   "fix" on one of the reviewer's inline findings means "apply that finding".
+2. Add `agent:fix`. The fixer reads every comment of yours since the PR's latest commit, makes those
+   changes, pushes, and posts what it did. The push starts CI and a new review.
+
+If there are no new comments from you, it asks for them and stops. Fixes you request don't count
+toward the reviewer's two-round limit.
+
+`@claude` mentions are handled by the Claude GitHub App itself, in a cloud session outside GitHub
+Actions. They work, but without the factory's tool limits and prompts. Use `agent:fix` instead.
+
 ### When it goes wrong
 
 - **The agent asks a question instead of opening a PR:** answer in a comment and add `agent:ready`
@@ -70,7 +86,7 @@ The agent can do only what the issue makes clear. Use the templates, and:
 - **The run fails:** the workflow comments on the issue with a link to the run. Fix the cause, then
   add the label again.
 - **Two fix rounds didn't settle the review:** the PR gets `human:review` with the open findings.
-  Push a fix yourself, or ask for one in a comment and run the fix by hand.
+  Push a fix yourself, or say what to do in a comment and add `agent:fix`.
 - **The verdict is missing:** the PR gets `human:review` and a link to the run.
 
 ## Setting up a repository
