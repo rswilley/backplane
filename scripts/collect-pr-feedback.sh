@@ -4,29 +4,32 @@
 # Used by .github/workflows/agent-fix.yml. Needs: GH_TOKEN, GITHUB_REPOSITORY, PR, OWNER, HEAD_SHA, OUT.
 set -euo pipefail
 
-api() { gh api --paginate "repos/$GITHUB_REPOSITORY/$1"; }
 since=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.committer.date)
 
-owner_inline=$(api "pulls/$PR/comments" | jq -r --arg o "$OWNER" --arg s "$since" \
-  '.[] | select(.user.login == $o and .created_at > $s)
-       | "### \(.path):\(.line // .original_line)\n\(.body)\n"')
-owner_reviews=$(api "pulls/$PR/reviews" | jq -r --arg o "$OWNER" --arg s "$since" \
-  '.[] | select(.user.login == $o and .submitted_at > $s and .body != "")
-       | "### Review (\(.state))\n\(.body)\n"')
-owner_comments=$(api "issues/$PR/comments" | jq -r --arg o "$OWNER" --arg s "$since" \
-  '.[] | select(.user.login == $o and .created_at > $s) | "### Comment\n\(.body)\n"')
-reviewer_inline=$(api "pulls/$PR/comments" | jq -r \
-  '.[] | select(.user.login == "claude[bot]") | "### \(.path):\(.line // .original_line)\n\(.body)\n"')
+# Each source becomes a JSON array of { heading, body } records, so comments are counted as records,
+# not by scanning their text (a comment body can contain markdown headings of its own).
+records() { gh api --paginate "repos/$GITHUB_REPOSITORY/$1" | jq -s --arg o "$OWNER" --arg s "$since" "add // [] | $2"; }
 
-count=$(printf '%s\n%s\n%s\n' "$owner_inline" "$owner_reviews" "$owner_comments" | grep -c '^### ' || true)
+owner=$(jq -s 'add' \
+  <(records "pulls/$PR/comments" '[.[] | select(.user.login == $o and .created_at > $s)
+      | { heading: "\(.path):\(.line // .original_line)", body }]') \
+  <(records "pulls/$PR/reviews" '[.[] | select(.user.login == $o and .submitted_at > $s and .body != "")
+      | { heading: "Review (\(.state))", body }]') \
+  <(records "issues/$PR/comments" '[.[] | select(.user.login == $o and .created_at > $s)
+      | { heading: "Comment", body }]'))
+reviewer=$(records "pulls/$PR/comments" '[.[] | select(.user.login == "claude[bot]")
+      | { heading: "\(.path):\(.line // .original_line)", body }]')
+
+count=$(jq 'length' <<< "$owner")
+as_markdown='.[] | "### \(.heading)\n\(.body)\n"'
 
 {
   echo "# Maintainer feedback since the last commit ($since)"
   echo
-  printf '%s\n%s\n%s\n' "$owner_inline" "$owner_reviews" "$owner_comments"
+  jq -r "$as_markdown" <<< "$owner"
   echo "# Reviewer findings (context)"
   echo
-  printf '%s\n' "$reviewer_inline"
+  jq -r "$as_markdown" <<< "$reviewer"
 } > "$OUT"
 
 echo "Owner comments since $since: $count"

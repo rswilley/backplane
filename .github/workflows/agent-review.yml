@@ -124,6 +124,10 @@ jobs:
     if: needs.review.outputs.fix == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Shared with agent-fix.yml: only one fixer at a time per PR.
+    concurrency:
+      group: agent-fixer-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       pull-requests: write

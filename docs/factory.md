@@ -73,8 +73,12 @@ The agent can do only what the issue makes clear. Use the templates, and:
 2. Add `agent:fix`. The fixer reads every comment of yours since the PR's latest commit, makes those
    changes, pushes, and posts what it did. The push starts CI and a new review.
 
-If there are no new comments from you, it asks for them and stops. Fixes you request don't count
-toward the reviewer's two-round limit.
+If there are no new comments from you, it asks for them and stops.
+
+The push starts a new review like any other. The two-round limit counts the reviewer's
+"Changes requested" verdicts on the PR, including ones that follow an `agent:fix` push. Both fixers
+share one queue per PR, so they never push to the same branch at the same time. If one is already
+queued, the newer request replaces it.
 
 `@claude` mentions are handled by the Claude GitHub App itself, in a cloud session outside GitHub
 Actions. They work, but without the factory's tool limits and prompts. Use `agent:fix` instead.
