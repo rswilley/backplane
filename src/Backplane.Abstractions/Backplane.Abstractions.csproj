@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Contracts that modules build against. Depends on nothing else in this repo (enforced by Backplane.Architecture.Tests). -->
+
+</Project>

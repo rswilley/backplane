@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Backplane.Abstractions/Backplane.Abstractions.csproj" />
+    <Project Path="src/Backplane.AppHost/Backplane.AppHost.csproj" />
+    <Project Path="src/Backplane.Host/Backplane.Host.csproj" />
+    <Project Path="src/Backplane.ServiceDefaults/Backplane.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/Backplane.Architecture.Tests/Backplane.Architecture.Tests.csproj" />
+    <Project Path="tests/Backplane.Host.Tests/Backplane.Host.Tests.csproj" />
+  </Folder>
+  <Folder Name="/solution/">
+    <File Path=".editorconfig" />
+    <File Path="AGENTS.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

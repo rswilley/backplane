@@ -1,0 +1,87 @@
+# Backplane
+
+Backplane is a self-hosted, extensible dashboard: a Blazor Server host, set up with YAML, that shows widgets
+and full apps provided by **modules**. Each module is its own assembly. The first modules are
+**Finance** (a simple personal finance app) and **SqlReports** (widgets that show the results
+of configured SQL queries).
+
+Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, MySQL 8 with
+[ElementSql](https://github.com/rswilley/ElementSql) and Flyway, Keycloak/OIDC, xUnit v3 +
+NSubstitute + Testcontainers. Deployed as containers with Docker Compose on a VPS or homelab.
+
+> **Status:** skeleton. The solution, CI and standards are in place; there are no modules or
+> widgets yet. Keep the Layout and Commands sections current as the solution grows.
+
+## Ground rules
+
+- **Read the standards before you change code:** [docs/standards/](docs/standards/README.md).
+  They are part of the task, and review checks them.
+- **Modules reference only `Backplane.Abstractions`.** Never the Host, never another module.
+- **Vertical slices.** A feature's page, use-case class, queries and helpers live together in
+  `Features/<Area>/<Feature>/`. No repositories, dispatchers or "service" layers.
+- **SQL lives in `IQuery<T>` classes and is always parameterized.** Writes use a unit of work
+  that sets `WasSuccessful = true` last.
+- **Expected outcomes are C# unions, not exceptions or `Result<T>`.** Callers use a switch
+  expression over every case, with no `_` arm
+  (see [csharp.md](docs/standards/csharp.md#unions-for-outcomes)).
+- **Migrations are forward-only.** Never edit a merged migration. Add a new one. Each module
+  owns `Migrations/V{n}__Description.sql`.
+- **Test against real MySQL** (Testcontainers), not mocks. Use NSubstitute only at seams you own.
+- **Never commit secrets.** Use user-secrets locally and environment variables in production.
+
+## Layout
+
+```
+src/Backplane.AppHost/            Aspire orchestration (AddDotnetProject, Aspire 17)
+src/Backplane.ServiceDefaults/    Telemetry, health checks (/alive, /health in Development), resilience
+src/Backplane.Abstractions/       Module and widget contracts (empty until the first contract lands)
+src/Backplane.Host/               Blazor Server app
+src/Modules/Backplane.Modules.*/  One project per module (none yet)
+tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
+tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
+docs/standards/                   Coding standards
+```
+
+Planned but not created yet: `src/Backplane.Widgets.Core/` (built-in widgets) and
+`tests/Backplane.Testing/` (shared MySQL fixture). Create each in the issue that first needs it.
+
+Package versions live only in `Directory.Packages.props`. Shared build settings live only in
+`Directory.Build.props`, which also gives every `*.Tests` project xUnit v3 and NSubstitute.
+Architecture tests fail if a project sets a version or overrides a shared setting.
+
+## Commands
+
+Prerequisites: the .NET 11 SDK (pinned in `global.json`), the Aspire CLI
+(`dotnet tool install --global Aspire.Cli`, needed to build the AppHost) and Docker.
+
+```bash
+dotnet build Backplane.slnx                    # warnings are errors
+dotnet format --verify-no-changes              # CI runs this; run `dotnet format` to fix
+dotnet test                                    # needs Docker for integration tests
+dotnet test -- --filter-not-trait "Category=Integration"   # unit tests only
+dotnet run --project src/Backplane.AppHost     # full local stack
+```
+
+## Working an issue
+
+1. Read the issue, especially its acceptance criteria and what's out of scope. If it's
+   ambiguous, comment with your question instead of guessing.
+2. Work on branch `agent/<issue>-<slug>`.
+3. Make the smallest change that satisfies the issue. Match the patterns in nearby code.
+4. Add tests for every acceptance criterion. For a bug, write the failing test first.
+5. Before opening the PR, run `dotnet build`, `dotnet format --verify-no-changes` and
+   `dotnet test`. All must pass.
+6. Open the PR with a Conventional Commit title and a description in the format of
+   [git-and-prs.md](docs/standards/git-and-prs.md), starting with `Closes #<issue>`.
+
+**Done means:** the acceptance criteria are met, tests are added and passing, the build has no
+warnings, and the PR description is complete.
+
+## Don't
+
+- Don't change `.github/`, `CODEOWNERS`, `Directory.Build.props`, `.editorconfig` or
+  `docs/standards/` unless the issue asks for it.
+- Don't suppress analyzer warnings without a scoped `#pragma` and a reason.
+- Don't add a package without justifying it in the PR description.
+- Don't refactor, rename or reformat code outside the issue's scope.
+- Don't approve or merge pull requests.

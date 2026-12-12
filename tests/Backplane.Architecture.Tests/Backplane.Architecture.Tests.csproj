@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reads project files instead of loading assemblies, so new modules are checked without being referenced here. -->
+
+</Project>

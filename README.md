@@ -1,0 +1,35 @@
+# Backplane
+
+A self-hosted dashboard you extend with modules. The host is a Blazor Server app, set up with
+YAML, that shows widgets on configurable pages. Each module is its own assembly and can add
+widgets, full pages and its own data.
+
+Planned first modules:
+
+- **Finance:** a simple personal finance app (accounts, transactions, budgets, net worth)
+- **SqlReports:** widgets that show the results of SQL queries you configure
+
+> **Status:** early. The solution skeleton and CI are in place. Features are built issue by issue.
+
+## Stack
+
+.NET 11 / C# 15 · Blazor (Interactive Server) · Aspire · MySQL 8 with
+[ElementSql](https://github.com/rswilley/ElementSql) and Flyway · OIDC (Keycloak) ·
+xUnit v3, NSubstitute, Testcontainers. Deployed as containers with Docker Compose.
+
+## Running locally
+
+Prerequisites: the .NET 11 SDK, the [Aspire CLI](https://get.aspire.dev) and Docker.
+
+```bash
+dotnet run --project src/Backplane.AppHost
+```
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) and the [coding standards](docs/standards/README.md) first.
+Every change goes through a pull request, with CI and a review.
+
+## License
+
+[MIT](LICENSE)

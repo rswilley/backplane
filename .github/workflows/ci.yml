@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token: CI never writes to the repo. Jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # The AppHost needs the Aspire CLI to build. Install the version that matches the Aspire packages.
+      - name: Install Aspire CLI
+        run: |
+          version=$(grep -oP 'Include="Aspire.Hosting.AppHost" Version="\K[^"]+' Directory.Packages.props)
+          dotnet tool install --global Aspire.Cli --version "$version"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Restore
+        run: dotnet restore Backplane.slnx
+
+      - name: Check formatting
+        run: dotnet format Backplane.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Backplane.slnx -c Release --no-restore
+
+      # Integration tests start MySQL with Testcontainers; Docker is preinstalled on ubuntu-latest.
+      - name: Test
+        run: dotnet test --solution Backplane.slnx -c Release --no-build
