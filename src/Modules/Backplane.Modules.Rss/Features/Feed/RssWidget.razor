@@ -1,0 +1,34 @@
+@using Backplane.Abstractions
+@attribute [Widget("rss")]
+@attribute [WidgetLoader(typeof(RssFeedLoader), defaultRefreshMinutes: 30)]
+@inherits DashboardWidget<RssWidgetSettings, RssFeedData>
+@inject TimeProvider Time
+
+@if (Data.Items.Count > 0)
+{
+    <ul class="rss-items">
+        @foreach (var item in Data.Items)
+        {
+            <li>
+                @if (item.Link is not null)
+                {
+                    <a href="@item.Link" rel="noopener noreferrer">@item.Title</a>
+                }
+                else
+                {
+                    <span>@item.Title</span>
+                }
+                <span class="rss-meta">@item.FeedTitle@Separator(item)@RelativeTime.Describe(item.Published, Time.GetUtcNow())</span>
+            </li>
+        }
+    </ul>
+}
+
+@if (Data.FailedFeeds.Count > 0)
+{
+    <p class="rss-failed" role="status">Couldn't load: @string.Join(", ", Data.FailedFeeds)</p>
+}
+
+@code {
+    private static string Separator(RssItem item) => item.Published is null ? "" : " · ";
+}

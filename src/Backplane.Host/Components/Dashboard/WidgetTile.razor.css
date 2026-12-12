@@ -15,3 +15,14 @@
     margin: 0;
     color: var(--color-danger);
 }
+
+.tile-state {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.tile-stale {
+    margin: var(--space-2) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}

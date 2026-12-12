@@ -1,3 +1,6 @@
+@implements IDisposable
+@inject WidgetRefreshService Refresh
+
 <section class="tile">
     @if (!string.IsNullOrWhiteSpace(Widget.Title))
     {
@@ -5,7 +8,30 @@
     }
     <ErrorBoundary>
         <ChildContent>
-            <DynamicComponent Type="Widget.Component" Parameters="_parameters" />
+            @if (_snapshot is null)
+            {
+                <DynamicComponent Type="Widget.Component" Parameters="_parameters" />
+            }
+            else if (_snapshot.State == WidgetDataState.Loading)
+            {
+                <p class="tile-state" role="status">Loading…</p>
+            }
+            else if (_snapshot.State == WidgetDataState.Failed)
+            {
+                <p class="tile-error" role="alert">This widget couldn't load its data.</p>
+            }
+            else if (_snapshot.Data!.IsEmpty)
+            {
+                <p class="tile-state">Nothing to show.</p>
+            }
+            else
+            {
+                <DynamicComponent Type="Widget.Component" Parameters="_parameters" />
+                @if (_snapshot.RefreshFailed)
+                {
+                    <p class="tile-stale" role="status">Couldn't refresh. Showing older data.</p>
+                }
+            }
         </ChildContent>
         <ErrorContent>
             <p class="tile-error" role="alert">This widget failed to render.</p>
@@ -15,10 +41,48 @@
 
 @code {
     private Dictionary<string, object?> _parameters = [];
+    private WidgetSnapshot? _snapshot;
+    private string? _subscribedKey;
 
     [Parameter, EditorRequired]
     public WidgetDefinition Widget { get; set; } = null!;
 
-    protected override void OnParametersSet() =>
+    protected override void OnInitialized()
+    {
+        if (Widget.DataKey is not null)
+        {
+            _subscribedKey = Widget.DataKey;
+            Refresh.Changed += OnDataChanged;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _snapshot = Widget.DataKey is null ? null : Refresh.GetSnapshot(Widget.DataKey);
         _parameters = new() { ["Settings"] = Widget.Settings, ["Title"] = Widget.Title };
+        if (_snapshot?.Data is not null)
+        {
+            _parameters["Data"] = _snapshot.Data;
+        }
+    }
+
+    private void OnDataChanged(string dataKey)
+    {
+        if (dataKey == _subscribedKey)
+        {
+            _ = InvokeAsync(() =>
+            {
+                OnParametersSet();
+                StateHasChanged();
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_subscribedKey is not null)
+        {
+            Refresh.Changed -= OnDataChanged;
+        }
+    }
 }

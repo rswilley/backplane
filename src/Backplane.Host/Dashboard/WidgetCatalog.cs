@@ -73,8 +73,74 @@ internal sealed class WidgetCatalog
                 continue;
             }
 
-            yield return new WidgetRegistration(attribute.Type, component, settingsType);
+            var loader = CreateLoader(component, settingsType, attribute.Type, errors);
+            if (loader.Failed)
+            {
+                continue;
+            }
+
+            yield return new WidgetRegistration(attribute.Type, component, settingsType, loader.Registration);
         }
+    }
+
+    private static (bool Failed, WidgetLoaderRegistration? Registration) CreateLoader(Type component, Type settingsType, string widgetType, List<string> errors)
+    {
+        var attribute = component.GetCustomAttribute<WidgetLoaderAttribute>(inherit: false);
+        var dataType = FindDataType(component);
+        if (attribute is null && dataType is null)
+        {
+            return (false, null);
+        }
+
+        if (attribute is null || dataType is null)
+        {
+            errors.Add($"{component.FullName} (widget '{widgetType}') must both inherit DashboardWidget<TSettings, TData> and have a [WidgetLoader], or neither.");
+            return (true, null);
+        }
+
+        var contract = typeof(IWidgetLoader<,>).MakeGenericType(settingsType, dataType);
+        if (!contract.IsAssignableFrom(attribute.LoaderType) || attribute.LoaderType.IsAbstract || attribute.LoaderType.IsInterface)
+        {
+            errors.Add($"{component.FullName} (widget '{widgetType}'): the loader {attribute.LoaderType.FullName} must be a concrete {contract.Name} for {settingsType.Name} and {dataType.Name}.");
+            return (true, null);
+        }
+
+        if (attribute.DefaultRefreshMinutes < 1)
+        {
+            errors.Add($"{component.FullName} (widget '{widgetType}'): the default refresh must be at least 1 minute.");
+            return (true, null);
+        }
+
+        var invoke = typeof(WidgetCatalog)
+            .GetMethod(nameof(LoadWithAsync), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(settingsType, dataType);
+        var loaderType = attribute.LoaderType;
+        var registration = new WidgetLoaderRegistration(
+            loaderType,
+            TimeSpan.FromMinutes(attribute.DefaultRefreshMinutes),
+            (services, settings, cancellationToken) => (Task<IWidgetData>)invoke.Invoke(null, [services, loaderType, settings, cancellationToken])!);
+        return (false, registration);
+    }
+
+    private static async Task<IWidgetData> LoadWithAsync<TSettings, TData>(IServiceProvider services, Type loaderType, object settings, CancellationToken cancellationToken)
+        where TSettings : class
+        where TData : class, IWidgetData
+    {
+        var loader = (IWidgetLoader<TSettings, TData>)services.GetRequiredService(loaderType);
+        return await loader.LoadAsync((TSettings)settings, cancellationToken);
+    }
+
+    private static Type? FindDataType(Type component)
+    {
+        for (var type = component.BaseType; type is not null; type = type.BaseType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(DashboardWidget<,>))
+            {
+                return type.GetGenericArguments()[1];
+            }
+        }
+
+        return null;
     }
 
     private static Type? FindSettingsType(Type component)

@@ -1,12 +1,17 @@
 using System.Reflection;
 using Backplane.Host;
 using Backplane.Modules.Bookmarks;
+using Backplane.Modules.Rss;
 using Backplane.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddBackplane(backplane => backplane.AddModule<BookmarksModule>());
+builder.AddBackplane(backplane =>
+{
+    backplane.AddModule<BookmarksModule>();
+    backplane.AddModule<RssModule>();
+});
 
 var app = builder.Build();
 
