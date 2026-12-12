@@ -54,7 +54,13 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OUT: ${{ runner.temp }}/maintainer-feedback.md
-        run: scripts/collect-pr-feedback.sh
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        # Run the default branch's copy of the script, never the PR branch's: an older agent branch may
+        # not have it, and a PR must not be able to change what the workflow runs. Copied outside the
+        # working tree so the agent can't commit it.
+        run: |
+          git show "origin/$DEFAULT_BRANCH:scripts/collect-pr-feedback.sh" > "$RUNNER_TEMP/collect-pr-feedback.sh"
+          bash "$RUNNER_TEMP/collect-pr-feedback.sh"
 
       - name: Ask for feedback when there is none
         if: steps.feedback.outputs.count == '0'
