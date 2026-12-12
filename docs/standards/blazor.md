@@ -30,7 +30,7 @@ the server, inside a user's SignalR circuit.
 
 - Module pages are under `/<moduleid>/...` and have `@attribute [Authorize(Policy = "<moduleid>.user")]`
   or a stricter policy.
-- Page components end in `Page` (`TransactionsPage.razor`). Widgets end in `Widget`.
+- Page components end in `Page` (`ItemsPage.razor`). Widgets end in `Widget`.
 - Forms use `EditForm` with a model record and DataAnnotations validation. Validate again on
   the server in the use-case class. The UI check is a convenience, not a protection.
 

@@ -5,7 +5,7 @@
 - Sign-in is OIDC against Keycloak (or any OIDC provider). The host sets a **fallback policy
   that requires an authenticated user**, so every page and endpoint is denied unless it opts
   out with `[AllowAnonymous]`. Health checks are the only anonymous endpoints.
-- Each module defines its own policies (`finance.user`, `finance.admin`), mapped from
+- Each module defines its own policies (`tasks.user`, `tasks.admin`), mapped from
   provider roles in configuration, and applies them to every page and endpoint.
 - Any data that belongs to a user is filtered by the user's id in **every** query. Get the id
   from the authenticated principal, never from a route, a query string or form input.
@@ -26,29 +26,33 @@
 ## SQL
 
 - All app SQL is parameterized (see [data-access.md](data-access.md)).
-- **SqlReports runs SQL that the user configures, which is its purpose.** These rules keep it
-  contained:
-  - Every SqlReports connection must use a **read-only database user**. Say so in its
-    configuration docs, and warn at startup if the connection can write.
-  - Queries come only from config files or `.sql` files on disk, never from a web form or URL.
-  - Every query has a command timeout and a row limit enforced by the module.
-  - Results are cached according to the widget's cache setting, so a page load can't trigger
-    a query storm.
+
+### User-configured queries
+
+A module may exist to run SQL that its user configures, such as a widget that shows a query's
+result. These rules keep it contained:
+
+- Every such connection must use a **read-only database user**. Say so in the module's
+  configuration docs, and warn at startup if the connection can write.
+- Queries come only from config files or `.sql` files on disk, never from a web form or URL.
+- Every query has a command timeout and a row limit enforced by the module.
+- Results are cached according to the widget's cache setting, so a page load can't trigger
+  a query storm.
 
 ## Input and output
 
 - Validate on the server in the use-case class, even when the UI already validates.
-- File imports (such as CSV or OFX): enforce a size limit, parse defensively, and never trust
+- File imports (such as CSV): enforce a size limit, parse defensively, and never trust
   the file name or extension.
 - Blazor encodes output by default. Don't use `MarkupString` on anything derived from user or
   external data.
-- Outbound HTTP (RSS feeds, bank feeds, URLs a widget fetches) uses a typed `HttpClient` with a
+- Outbound HTTP (RSS feeds, APIs, URLs a widget fetches) uses a typed `HttpClient` with a
   timeout. A widget that fetches a URL from config must not be able to reach internal addresses
   unless configured to.
 
 ## Logging and errors
 
-- Never log secrets, tokens, connection strings or personal financial records.
+- Never log secrets, tokens, connection strings or users' personal data.
 - Users see a generic error message. Details go to the log with a correlation id.
 
 ## Dependencies

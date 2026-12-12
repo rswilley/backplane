@@ -1,9 +1,11 @@
 # Backplane
 
 Backplane is a self-hosted, extensible dashboard: a Blazor Server host, set up with YAML, that shows widgets
-and full apps provided by **modules**. Each module is its own assembly. The first modules are
-**Finance** (a simple personal finance app) and **SqlReports** (widgets that show the results
-of configured SQL queries).
+and full apps provided by **modules**. Each module is its own assembly. Backplane is generic: the
+repository holds the host, the contracts and small **example modules** (Bookmarks, then RSS).
+Users write their own modules; the plan is to publish Backplane as NuGet packages for that (see
+[architecture.md](docs/standards/architecture.md#distribution-planned)). Never add a module that is
+specific to one person's setup.
 
 Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, MySQL 8 with
 [ElementSql](https://github.com/rswilley/ElementSql) and Flyway, Keycloak/OIDC, xUnit v3 +
@@ -45,8 +47,9 @@ docs/factory.md                   How issues become merged pull requests (labels
 scripts/setup-github.sh           Applies the GitHub settings the factory relies on
 ```
 
-Planned but not created yet: `src/Backplane.Widgets.Core/` (built-in widgets) and
-`tests/Backplane.Testing/` (shared MySQL fixture). Create each in the issue that first needs it.
+Planned but not created yet: the example modules (`src/Modules/Backplane.Modules.Bookmarks/`,
+`src/Modules/Backplane.Modules.Rss/`) and `tests/Backplane.Testing/` (shared MySQL fixture).
+Create each in the issue that first needs it.
 
 Package versions live only in `Directory.Packages.props`. Shared build settings live only in
 `Directory.Build.props`, which also gives every `*.Tests` project xUnit v3 and NSubstitute.

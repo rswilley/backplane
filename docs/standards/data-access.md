@@ -25,8 +25,8 @@ matrix plus fixes for the dialect differences.
 ## Writing SQL
 
 - **SQL lives only in `IQuery<T>` classes**, in the feature folder that uses them, named
-  `<What>Query` (`TransactionPageQuery`). Exception: the SqlReports module runs SQL that the user
-  configures, which is its purpose (see [security.md](security.md)).
+  `<What>Query` (`ItemPageQuery`). Exception: a module whose purpose is to run SQL that the user
+  configures (see [security.md](security.md#user-configured-queries)).
 - **Always parameterize.** Never build SQL by concatenating or interpolating values. Identifiers
   that change at runtime (a sort column, for example) come from an allow-list in code, never
   from user input.
@@ -40,17 +40,17 @@ matrix plus fixes for the dialect differences.
 
 | Thing | Convention | Example |
 |---|---|---|
-| Table | `<moduleid>_<plural_snake_case>` | `finance_transactions` |
-| Column | PascalCase, matching the entity property (ElementSql maps by name) | `AccountId`, `PostedOn` |
+| Table | `<moduleid>_<plural_snake_case>` | `tasks_items` |
+| Column | PascalCase, matching the entity property (ElementSql maps by name) | `ListId`, `DueOn` |
 | Primary key | `Id BIGINT UNSIGNED AUTO_INCREMENT` ↔ `ulong` | |
-| Foreign key | `<Entity>Id`, with a real `FOREIGN KEY` constraint | `AccountId` |
+| Foreign key | `<Entity>Id`, with a real `FOREIGN KEY` constraint | `ListId` |
 | Money | `DECIMAL(19,4)` ↔ `decimal` | `Amount` |
 | Timestamp | `DATETIME(6)` in UTC, property ends in `Utc` | `CreatedAtUtc` |
-| Calendar date | `DATE` ↔ `DateOnly` | `PostedOn` |
+| Calendar date | `DATE` ↔ `DateOnly` | `DueOn` |
 | Boolean | `TINYINT(1)` ↔ `bool` | `IsArchived` |
-| Enum | `VARCHAR` holding the name, not the number | `Kind = 'Checking'` |
+| Enum | `VARCHAR` holding the name, not the number | `Priority = 'High'` |
 | Strings | `VARCHAR(n)` with an explicit, considered length. `utf8mb4`. | |
-| Index | `IX_<table>_<columns>`, unique `UX_...` | `IX_finance_transactions_AccountId_PostedOn` |
+| Index | `IX_<table>_<columns>`, unique `UX_...` | `IX_tasks_items_ListId_DueOn` |
 
 Entities are `record`s that derive from `EntityBase<ulong>`, with `[Table("...")]` and `[Key]`
 on `Id`.
