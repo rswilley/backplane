@@ -26,6 +26,9 @@ public static class BackplaneExtensions
         builder.Services.AddSingleton(sp => DashboardLoader.Load(
             Path.Combine(sp.GetRequiredService<IHostEnvironment>().ContentRootPath, sp.GetRequiredService<IOptions<BackplaneOptions>>().Value.DashboardFile),
             sp.GetRequiredService<WidgetCatalog>()));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<WidgetRefreshService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<WidgetRefreshService>());
         builder.Services.AddHostedService<BackplaneStartupCheck>();
 
         return builder;

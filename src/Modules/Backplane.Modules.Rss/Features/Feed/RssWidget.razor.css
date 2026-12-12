@@ -1,0 +1,24 @@
+.rss-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+a {
+    color: var(--color-link);
+}
+
+.rss-meta {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.rss-failed {
+    margin: var(--space-2) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-danger);
+}

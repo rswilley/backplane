@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Backplane.Host.Dashboard;
@@ -5,7 +6,7 @@ namespace Backplane.Host.Dashboard;
 /// <summary>Reads the dashboard YAML file and checks every page and widget against the registered widgets.</summary>
 internal static class DashboardLoader
 {
-    private static readonly string[] _hostOwnedKeys = ["type", "title"];
+    private static readonly string[] _hostOwnedKeys = ["type", "title", "cache"];
     private static readonly Regex _slugPattern = new("^[a-z0-9-]+$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     public static DashboardDefinition Load(string filePath, WidgetCatalog catalog)
@@ -122,9 +123,47 @@ internal static class DashboardLoader
             return null;
         }
 
-        var problems = SettingsValidator.Validate(settings);
-        errors.AddRange(problems.Select(p => $"{where}: invalid settings for '{type}': {p}"));
+        var problems = SettingsValidator.Validate(settings).Select(p => $"{where}: invalid settings for '{type}': {p}").ToList();
 
-        return problems.Count > 0 ? null : new WidgetDefinition(type, string.IsNullOrWhiteSpace(title) ? null : title, registration.Component, settings);
+        var refresh = ReadRefresh(section["cache"], registration, where, type, problems);
+        errors.AddRange(problems);
+
+        if (problems.Count > 0)
+        {
+            return null;
+        }
+
+        var dataKey = registration.Loader is null ? null : DataKeyOf(type, settings);
+        return new WidgetDefinition(type, string.IsNullOrWhiteSpace(title) ? null : title, registration.Component, settings, dataKey, refresh);
     }
+
+    private static TimeSpan? ReadRefresh(string? cache, WidgetRegistration registration, string where, string type, List<string> problems)
+    {
+        if (registration.Loader is null)
+        {
+            if (cache is not null)
+            {
+                problems.Add($"{where}: '{type}' doesn't load data, so it has no 'cache' setting.");
+            }
+
+            return null;
+        }
+
+        if (cache is null)
+        {
+            return registration.Loader.DefaultRefresh;
+        }
+
+        if (CacheDuration.TryParse(cache, out var duration))
+        {
+            return duration;
+        }
+
+        problems.Add($"{where}: invalid cache duration '{cache}'. Use a whole number and a unit, such as 30s, 15m, 2h or 1d.");
+        return null;
+    }
+
+    /// <summary>Widgets of the same type with the same settings get the same key, so they share one cache entry.</summary>
+    private static string DataKeyOf(string type, object settings) =>
+        $"{type.ToLowerInvariant()}|{JsonSerializer.Serialize(settings, settings.GetType())}";
 }

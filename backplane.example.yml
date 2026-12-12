@@ -20,6 +20,15 @@ pages:
             links:
               - title: Hacker News
                 url: https://news.ycombinator.com
+          - type: rss
+            title: Dev news
+            cache: 15m # optional; the rss widget refreshes every 30 minutes by default
+            feeds:
+              - title: .NET Blog
+                url: https://devblogs.microsoft.com/dotnet/feed/
+              - title: Hacker News
+                url: https://news.ycombinator.com/rss
+            limit: 8
   - title: Reading list
     columns:
       - size: full

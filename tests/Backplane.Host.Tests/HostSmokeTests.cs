@@ -10,7 +10,7 @@ public sealed class HostSmokeTests
     [Fact]
     public async Task AlivenessEndpoint_WhenAppStarts_ReturnsHealthy()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync(ServiceDefaultsExtensions.AlivenessEndpointPath, TestContext.Current.CancellationToken);
@@ -22,7 +22,7 @@ public sealed class HostSmokeTests
     [Fact]
     public async Task VersionEndpoint_WhenRequested_ReturnsAssemblyVersionWithoutCommitSuffix()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = CreateFactory();
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync(new Uri("/version", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -35,6 +35,11 @@ public sealed class HostSmokeTests
         Assert.Equal(VersionFormatter.StripBuildMetadata(expected), body.Version);
         Assert.DoesNotContain("+", body.Version, StringComparison.Ordinal);
     }
+
+    // The example dashboard has an rss widget, which would fetch real feeds.
+    private static WebApplicationFactory<Program> CreateFactory() =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseSetting("Backplane:DashboardFile", "/nonexistent/smoke.yml"));
 
     [Theory]
     [InlineData("1.2.3+abc", "1.2.3")]

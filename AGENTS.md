@@ -12,7 +12,7 @@ Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, MySQL 8 wit
 NSubstitute + Testcontainers. Deployed as containers with Docker Compose on a VPS or homelab.
 
 > **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
-> only module so far is Bookmarks. Keep the Layout and Commands sections current as the solution grows.
+> example modules are Bookmarks and RSS. Keep the Layout and Commands sections current as the solution grows.
 
 ## Ground rules
 
@@ -40,8 +40,10 @@ src/Backplane.Abstractions/       Module and widget contracts (IDashboardModule,
 src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane, YAML dashboard, pages)
 src/Modules/Backplane.Modules.*/  One project per module
 src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
+src/Modules/Backplane.Modules.Rss/  Example module: latest items from RSS/Atom feeds (template for widgets that load data)
 backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
+tests/Backplane.Modules.Rss.Tests/  RSS parser and loader tests (stub HttpMessageHandler, no network)
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
 docs/standards/                   Coding standards
 docs/factory.md                   How issues become merged pull requests (labels, workflows, setup)
@@ -49,8 +51,8 @@ docs/factory.md                   How issues become merged pull requests (labels
 scripts/setup-github.sh           Applies the GitHub settings the factory relies on
 ```
 
-Planned but not created yet: the RSS example module (`src/Modules/Backplane.Modules.Rss/`) and `tests/Backplane.Testing/` (shared MySQL fixture).
-Create each in the issue that first needs it.
+Planned but not created yet: `tests/Backplane.Testing/` (shared MySQL fixture).
+Create it in the issue that first needs it.
 
 Package versions live only in `Directory.Packages.props`. Shared build settings live only in
 `Directory.Build.props`, which also gives every `*.Tests` project xUnit v3 and NSubstitute.
