@@ -26,10 +26,17 @@ internal sealed class WidgetCatalog
         }
 
         var widgets = new Dictionary<string, WidgetRegistration>(StringComparer.OrdinalIgnoreCase);
-        foreach (var assembly in moduleList.Select(m => m.GetType().Assembly).Distinct())
+        foreach (var assemblyModules in moduleList.GroupBy(m => m.GetType().Assembly))
         {
-            foreach (var registration in Scan(typesOf(assembly), errors))
+            var moduleIds = assemblyModules.Select(m => m.Id).ToList();
+            foreach (var registration in Scan(typesOf(assemblyModules.Key), errors))
             {
+                if (!moduleIds.Exists(id => IsOwnedBy(registration.Type, id)))
+                {
+                    errors.Add($"{registration.Component.FullName} has the widget type '{registration.Type}', which must be '{moduleIds[0]}' or start with '{moduleIds[0]}.'.");
+                    continue;
+                }
+
                 if (widgets.TryGetValue(registration.Type, out var existing))
                 {
                     errors.Add($"Widgets {existing.Component.FullName} and {registration.Component.FullName} share the type '{registration.Type}'.");
@@ -43,6 +50,11 @@ internal sealed class WidgetCatalog
 
         return errors.Count > 0 ? throw new DashboardConfigurationException(errors) : new WidgetCatalog(widgets);
     }
+
+    private static bool IsOwnedBy(string widgetType, string moduleId) =>
+        string.Equals(widgetType, moduleId, StringComparison.OrdinalIgnoreCase)
+        || (widgetType.Length > moduleId.Length + 1
+            && widgetType.StartsWith(moduleId + ".", StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<WidgetRegistration> Scan(IEnumerable<Type> types, List<string> errors)
     {

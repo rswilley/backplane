@@ -1,9 +1,12 @@
+using System.Text.RegularExpressions;
+
 namespace Backplane.Host.Dashboard;
 
 /// <summary>Reads the dashboard YAML file and checks every page and widget against the registered widgets.</summary>
 internal static class DashboardLoader
 {
     private static readonly string[] _hostOwnedKeys = ["type", "title"];
+    private static readonly Regex _slugPattern = new("^[a-z0-9-]+$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     public static DashboardDefinition Load(string filePath, WidgetCatalog catalog)
     {
@@ -44,6 +47,12 @@ internal static class DashboardLoader
         }
 
         var slug = string.IsNullOrWhiteSpace(section["slug"]) ? title.Trim().ToLowerInvariant().Replace(' ', '-') : section["slug"]!.Trim();
+        if (!_slugPattern.IsMatch(slug))
+        {
+            errors.Add($"Page {number} ('{title}'): the slug '{slug}' may only contain lowercase letters, digits and '-'. Set 'slug' explicitly.");
+            return null;
+        }
+
         var columns = new List<ColumnDefinition>();
         var columnSections = section.GetSection("columns").GetChildren().ToList();
         for (var c = 0; c < columnSections.Count; c++)

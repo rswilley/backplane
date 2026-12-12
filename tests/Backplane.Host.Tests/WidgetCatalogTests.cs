@@ -53,6 +53,26 @@ public sealed class WidgetCatalogTests
         Assert.Contains("'test.echo'", error, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Create_WithWidgetTypeNotPrefixedByModuleId_NamesTheWidget()
+    {
+        var ex = Assert.Throws<DashboardConfigurationException>(() =>
+            WidgetCatalog.Create([new TestModule()], _ => [typeof(UnprefixedWidget)]));
+
+        var error = Assert.Single(ex.Errors);
+        Assert.Contains(nameof(UnprefixedWidget), error, StringComparison.Ordinal);
+        Assert.Contains("'rss'", error, StringComparison.Ordinal);
+        Assert.Contains("'test'", error, StringComparison.Ordinal);
+    }
+
+    [Widget("rss")]
+    private sealed class UnprefixedWidget : DashboardWidget<EchoSettings>
+    {
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+        }
+    }
+
     private sealed class OtherTestModule : IDashboardModule
     {
         public string Id => "test";

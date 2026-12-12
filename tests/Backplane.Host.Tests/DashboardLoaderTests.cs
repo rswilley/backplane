@@ -156,6 +156,20 @@ public sealed class DashboardLoaderTests
         Assert.Contains("'home'", error, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Q&A / Notes", "")]
+    [InlineData("Home", "slug: a/b")]
+    public void Load_WithSlugThatIsNotUrlSafe_NamesThePage(string title, string slugLine)
+    {
+        var path = DashboardFiles.Write($"pages:\n  - title: \"{title}\"\n    {slugLine}\n    columns: []\n");
+
+        var ex = Assert.Throws<DashboardConfigurationException>(() => DashboardLoader.Load(path, _catalog));
+
+        var error = Assert.Single(ex.Errors);
+        Assert.Contains("Page 1", error, StringComparison.Ordinal);
+        Assert.Contains("slug", error, StringComparison.Ordinal);
+    }
+
     private static string Page(string widgets) =>
         "pages:\n  - title: Home\n    columns:\n      - size: full\n        widgets:\n"
         + string.Join('\n', widgets.TrimEnd().Split('\n').Select(line => "          " + line));
