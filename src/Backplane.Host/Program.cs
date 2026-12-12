@@ -1,3 +1,5 @@
+using System.Reflection;
+using Backplane.Host;
 using Backplane.Host.Components;
 using Backplane.ServiceDefaults;
 
@@ -22,5 +24,13 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 app.MapDefaultEndpoints();
+app.MapGet("/version", () =>
+{
+    var informationalVersion = typeof(Program).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+    var version = VersionFormatter.StripBuildMetadata(informationalVersion);
+
+    return Results.Ok(new { version });
+});
 
 await app.RunAsync();
