@@ -37,8 +37,8 @@
 A pull request merges when:
 
 1. CI passes: build, format, analyzers, unit and integration tests, architecture tests.
-2. The reviewer agent has no unresolved blocking comments, or the remaining ones are
-   explained in the PR.
+2. The reviewer agent's verdict is "Ready for maintainer review" (`review:passed`), or the
+   remaining findings are explained in the PR (see [factory.md](../factory.md)).
 3. **The maintainer approves it.** Only the maintainer merges, and agents never approve or merge.
 
 After merging, the branch is deleted automatically.

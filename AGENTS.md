@@ -40,6 +40,9 @@ src/Modules/Backplane.Modules.*/  One project per module (none yet)
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
 docs/standards/                   Coding standards
+docs/factory.md                   How issues become merged pull requests (labels, workflows, setup)
+.github/workflows/                CI and the agent workflows
+scripts/setup-github.sh           Applies the GitHub settings the factory relies on
 ```
 
 Planned but not created yet: `src/Backplane.Widgets.Core/` (built-in widgets) and
@@ -64,9 +67,11 @@ dotnet run --project src/Backplane.AppHost     # full local stack
 
 ## Working an issue
 
+The factory runs agents from GitHub labels; see [docs/factory.md](docs/factory.md).
+
 1. Read the issue, especially its acceptance criteria and what's out of scope. If it's
    ambiguous, comment with your question instead of guessing.
-2. Work on branch `agent/<issue>-<slug>`.
+2. Work on branch `agent/<issue>-<slug>` (the workflow creates it).
 3. Make the smallest change that satisfies the issue. Match the patterns in nearby code.
 4. Add tests for every acceptance criterion. For a bug, write the failing test first.
 5. Before opening the PR, run `dotnet build`, `dotnet format --verify-no-changes` and

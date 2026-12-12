@@ -28,7 +28,8 @@ dotnet run --project src/Backplane.AppHost
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) and the [coding standards](docs/standards/README.md) first.
-Every change goes through a pull request, with CI and a review.
+Every change goes through a pull request, with CI and a review. Most work is done by agents from
+labelled issues; [docs/factory.md](docs/factory.md) explains the flow.
 
 ## License
 

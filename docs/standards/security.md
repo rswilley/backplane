@@ -60,6 +60,8 @@
 
 - **Only a label that a maintainer applies starts an agent.** Workflows never trigger agents on
   issues being opened, comments, or mentions from anyone.
+- The agent workflows allow exactly one bot, `claude[bot]`, so the reviewer and fixer can run on
+  pull requests the implementer opened. Never widen `allowed_bots`, and never use `'*'`.
 - Never use `pull_request_target` together with a checkout of the pull request's code.
 - Pull requests from forks get no secrets. Outside contributors need approval before their
   workflows run.
