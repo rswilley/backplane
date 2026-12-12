@@ -47,7 +47,7 @@ Use `Received()` only when the call itself is the behaviour, such as "the email 
 ## Layout and naming
 
 - One test project per production project: `tests/<Project>.Tests`. Folders mirror the
-  production project (`Features/Transactions/Import/ImportTransactionsTests.cs`).
+  production project (`Features/Items/Import/ImportItemsTests.cs`).
 - Integration tests sit in the same project, in classes that use the shared MySQL fixture from
   `Backplane.Testing`, and are marked `[Trait("Category", "Integration")]`.
 - The test class is named `<ClassUnderTest>Tests`.

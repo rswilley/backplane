@@ -60,15 +60,15 @@ A use case that can end in more than one expected way returns a union of those o
 ```csharp
 internal sealed record Imported(int Count, int SkippedDuplicates);
 internal sealed record InvalidFile(string Reason);
-internal sealed record AccountNotFound(ulong AccountId);
+internal sealed record ListNotFound(ulong ListId);
 
-internal union ImportTransactionsResult(Imported, InvalidFile, AccountNotFound);
+internal union ImportItemsResult(Imported, InvalidFile, ListNotFound);
 
-internal sealed class ImportTransactions(IStorageManager storage, TimeProvider time)
+internal sealed class ImportItems(IStorageManager storage, TimeProvider time)
 {
-    public async Task<ImportTransactionsResult> ImportAsync(ulong accountId, Stream file, CancellationToken cancellationToken)
+    public async Task<ImportItemsResult> ImportAsync(ulong listId, Stream file, CancellationToken cancellationToken)
     {
-        if (!CsvStatementParser.TryParse(file, out var rows, out var error))
+        if (!CsvItemParser.TryParse(file, out var rows, out var error))
         {
             return new InvalidFile(error);      // converts implicitly to the union
         }
@@ -81,16 +81,16 @@ internal sealed class ImportTransactions(IStorageManager storage, TimeProvider t
 The caller handles every case:
 
 ```csharp
-_message = await importTransactions.ImportAsync(accountId, file, cancellationToken) switch
+_message = await importItems.ImportAsync(listId, file, cancellationToken) switch
 {
-    Imported i => $"Imported {i.Count} transactions",
+    Imported i => $"Imported {i.Count} items",
     InvalidFile f => $"That file couldn't be read: {f.Reason}",
-    AccountNotFound => "That account no longer exists",
+    ListNotFound => "That list no longer exists",
 };
 ```
 
 - **Name the union `<UseCase>Result`** and declare it, with its case records, in the use
-  case's file. Name each case after the outcome: `Imported`, `InvalidFile`, `AccountNotFound`,
+  case's file. Name each case after the outcome: `Imported`, `InvalidFile`, `ListNotFound`,
   not `Success`, `Error` or `Failure`.
 - **Cases are `sealed record` classes**, so they carry the data the caller needs. Avoid struct
   cases: a union stores its value as an object, so value types get boxed.
@@ -132,17 +132,16 @@ _message = await importTransactions.ImportAsync(accountId, file, cancellationTok
 - **Never use `DateTime.Now` or `DateTime.UtcNow`.** Inject `TimeProvider`. Store and pass
   timestamps as UTC (`DateTimeOffset`, or `DateTime` with `Kind = Utc` where the database
   requires it). Convert to the user's time zone only for display.
-- Use `DateOnly` for calendar dates that have no time, such as a transaction date or a bill
-  due date.
+- Use `DateOnly` for calendar dates that have no time, such as a due date or a birthday.
 - **Money is `decimal`, never `double` or `float`.** Keep the currency with the amount when
   more than one currency can appear.
-- Round only for display, or at a boundary the domain defines (such as statement import), and
+- Round only for display, or at a boundary the domain defines (such as an import), and
   say which rounding mode you use.
 
 ## Logging
 
 - Inject `ILogger<T>`. Use message templates with named placeholders, never string
-  interpolation: `logger.LogInformation("Imported {Count} transactions for {AccountId}", count, id)`.
+  interpolation: `logger.LogInformation("Imported {Count} items into {ListId}", count, id)`.
 - Use the `[LoggerMessage]` source generator on hot paths, such as per-row or per-request loops.
 - Never log secrets, tokens, connection strings, full SQL result sets or personal financial
   records. Identifiers and counts are fine.

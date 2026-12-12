@@ -8,9 +8,8 @@ body:
       label: Area
       options:
         - host
-        - widgets
-        - finance
-        - sqlreports
+        - abstractions
+        - example modules
         - factory / CI
         - docs / standards
     validations:

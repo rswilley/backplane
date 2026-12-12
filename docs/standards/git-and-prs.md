@@ -12,8 +12,8 @@
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
   - types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`
-  - scope: the module id or area: `finance`, `sqlreports`, `host`, `widgets`, `factory`
-  - Example: `feat(finance): import transactions from CSV`
+  - scope: the module id or area: `host`, `abstractions`, `bookmarks`, `rss`, `factory`, `docs`
+  - Example: `feat(rss): show each item's publish date`
 - The summary is in the imperative mood, lowercase, with no period, and under 72 characters.
 - Pull requests are **squash-merged**, so the PR title becomes the commit on `main`. It must
   follow the same format. Commits inside a branch can be informal.

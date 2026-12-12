@@ -4,10 +4,10 @@ A self-hosted dashboard you extend with modules. The host is a Blazor Server app
 YAML, that shows widgets on configurable pages. Each module is its own assembly and can add
 widgets, full pages and its own data.
 
-Planned first modules:
-
-- **Finance:** a simple personal finance app (accounts, transactions, budgets, net worth)
-- **SqlReports:** widgets that show the results of SQL queries you configure
+Backplane ships the host and a few small **example modules** that double as useful built-ins
+(bookmarks, RSS feeds, ...). Anything specific to you, such as a finance app or a widget that runs
+your own SQL, is a module you write. The plan is to publish Backplane as NuGet packages, so your
+modules live in your own repository and reference Backplane, instead of in a fork.
 
 > **Status:** early. The solution skeleton and CI are in place. Features are built issue by issue.
 

@@ -5,7 +5,7 @@
 | Concept | What it is |
 |---|---|
 | **Host** | The Blazor Server app: layout, navigation, config, auth, theming, caching, background refresh |
-| **Module** | An assembly that plugs into the host. It can add pages, data, services and widgets |
+| **Module** | An assembly that plugs into the host. It can add pages, data, services and widgets. Every widget, built-in or not, comes from a module |
 | **Widget** | A tile placed on a dashboard page through config. Any module can provide one |
 
 ## Projects
@@ -16,9 +16,8 @@ src/
   Backplane.ServiceDefaults/    OpenTelemetry, health checks, resilience
   Backplane.Abstractions/       Contracts modules build against. Kept small.
   Backplane.Host/               Blazor Server app
-  Backplane.Widgets.Core/       Built-in widgets (clock, bookmarks, RSS, ...)
   Modules/
-    Backplane.Modules.<Name>/   One project per module
+    Backplane.Modules.<Name>/   Example modules that ship with Backplane (Bookmarks, Rss, ...)
 tests/
   Backplane.<Project>.Tests/    One test project per production project
   Backplane.Architecture.Tests/ Enforces the dependency rules below
@@ -29,41 +28,46 @@ tests/
 
 - `Backplane.Abstractions` depends on nothing in this repo. Outside packages: only
   `Microsoft.Extensions.*` abstractions, ASP.NET Core component types and ElementSql interfaces.
-- **A module references only `Backplane.Abstractions`.** It never references the Host, another
-  module or `Backplane.Widgets.Core`.
+- **A module references only `Backplane.Abstractions`.** It never references the Host or another
+  module. This is what lets modules outside this repository work the same way (see Distribution).
 - Only the Host references modules. Modules are loaded at compile time: the Host references
-  each module project and discovers its `IDashboardModule`.
+  each module project and registers it explicitly in `Program.cs`. There is no assembly scanning
+  beyond the registered modules' own assemblies, where the host finds their `[Widget]` types.
 - If two modules need to share something, the shared part becomes a contract in Abstractions,
   and that needs an issue that explains why.
 
 ## A module's shape
 
+A widget-only module is small: a module class and one folder per widget. A module that is a full
+app adds pages, data and migrations. The example below is illustrative (a "tasks" app), not a
+module in this repository.
+
 ```
-src/Modules/Backplane.Modules.Finance/
-  FinanceModule.cs                   IDashboardModule: services, navigation, policies
+src/Modules/Backplane.Modules.Tasks/
+  TasksModule.cs                     IDashboardModule: services, navigation, policies
   Data/                              Entities (records) shared by several features
   Features/
-    Transactions/
+    Items/
       Import/
-        ImportTransactions.cs        The use case: one public method, owns its unit of work
-        ImportTransactionsPage.razor
-        CsvStatementParser.cs
+        ImportItems.cs               The use case: one public method, owns its unit of work
+        ImportItemsPage.razor
+        CsvItemParser.cs
       List/
-        TransactionsPage.razor
-        TransactionPageQuery.cs      IQuery<T>
-    NetWorth/
-      NetWorthWidget.razor           [Widget("finance.net-worth")]
-      NetWorthWidgetSettings.cs
-      NetWorthQuery.cs
+        ItemsPage.razor
+        ItemPageQuery.cs             IQuery<T>
+    DueToday/
+      DueTodayWidget.razor           [Widget("tasks.due-today")]
+      DueTodayWidgetSettings.cs
+      DueTodayQuery.cs
   Migrations/
-    V1__Create_accounts.sql
+    V1__Create_items.sql
 ```
 
 - **Vertical slices.** A feature's component, use-case class, queries and helpers live in one
   folder. Organise by feature, not by technical layer: no `Services/`, `Repositories/` or
   `Models/` folders.
-- **One class per use case**, named as a verb phrase (`ImportTransactions`,
-  `CategorizeTransaction`). It has one public async method and owns its transaction boundary.
+- **One class per use case**, named as a verb phrase (`ImportItems`,
+  `CompleteItem`). It has one public async method and owns its transaction boundary.
   No MediatR, no dispatchers, no "interactor" or "manager" layers.
 - Components never use `IStorageManager` directly. They call the slice's use-case class, which
   makes the logic testable without rendering UI.
@@ -72,20 +76,20 @@ src/Modules/Backplane.Modules.Finance/
 
 ## Module identity
 
-- Every module has a short, lowercase, stable **module id**: `finance`, `sqlreports`.
+- Every module has a short, lowercase, stable **module id**: `bookmarks`, `rss`, `tasks`.
 - The module id prefixes everything the module owns:
-  - widget types: `finance.net-worth`
-  - table names: `finance_transactions`
-  - routes: `/finance/...`
-  - authorization policies: `finance.user`
-  - the Flyway history table: `flyway_history_finance`
-  - config section: `Modules:Finance`
+  - widget types: `tasks.due-today` (a module with one widget may use just its id: `bookmarks`)
+  - table names: `tasks_items`
+  - routes: `/tasks/...`
+  - authorization policies: `tasks.user`
+  - the Flyway history table: `flyway_history_tasks`
+  - config section: `Modules:Tasks`
 - A module id never changes after release. It is part of users' config files and database schema.
 
 ## Widgets
 
 - A widget is a Razor component inheriting `DashboardWidget<TSettings>` and marked
-  `[Widget("<moduleid>.<name>")]`. A Core widget has no prefix (`clock`, `rss`).
+  `[Widget("<moduleid>.<name>")]`, or `[Widget("<moduleid>")]` for a module's only widget.
 - Its settings are a `sealed record` bound from the widget's YAML block and validated at
   startup. A bad widget config is a startup error that names the page and widget, not a blank tile.
 - A widget declares its cache duration. The host owns refreshing and caching. Widgets don't
@@ -95,7 +99,24 @@ src/Modules/Backplane.Modules.Finance/
 
 ## Adding things
 
-- **New module:** copy the shape above, add `<Name>Module.cs`, add a project reference from the
-  Host, add a migrations folder. Register it in the AppHost's Flyway setup.
+- **New example module:** only for something generally useful (bookmarks, RSS, a clock), never
+  for one person's setup. Copy the shape above, add `<Name>Module.cs`, reference it from the Host
+  and register it in `Program.cs`. If it has data, add a migrations folder and register it in the
+  AppHost's Flyway setup.
 - **New package dependency:** add its version to `Directory.Packages.props` (central package
   management) and justify it in the PR description. Prefer the BCL and `Microsoft.Extensions.*`.
+
+## Distribution (planned)
+
+Backplane will be published as NuGet packages, so people write modules in their own repositories
+instead of forking this one. Not built yet; until then, keep these true so it stays possible:
+
+- **`Backplane.Abstractions`** is the module author's package. Keep it small and stable: every
+  public type in it is an API that other people's code compiles against.
+- **The Host becomes a library** that a user's own small host project references. Its setup goes
+  through public extension methods (for example `builder.AddBackplane(...)` with explicit module
+  registration, and `app.MapBackplane()`), not code that only works inside `Program.cs` here.
+- **Nothing in the Host or Abstractions may assume a module lives in this repository.** Modules are
+  registered, not discovered by scanning, and they find their own files (migrations, static
+  assets) relative to their own assembly.
+- Packaging, versioning and the template for a user's host project get their own issues.
