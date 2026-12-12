@@ -1,0 +1,31 @@
+# Example dashboard. Development uses it (see src/Backplane.Host/appsettings.Development.json).
+# Set Backplane:DashboardFile to use a different file; the default is backplane.yml in the content root.
+pages:
+  - title: Home
+    slug: home # optional; defaults to the title, lowercased with spaces as dashes
+    columns:
+      - size: small
+        widgets:
+          - type: bookmarks
+            title: Dev
+            links:
+              - title: GitHub
+                url: https://github.com
+              - title: .NET docs
+                url: https://learn.microsoft.com/dotnet
+      - size: full
+        widgets:
+          - type: bookmarks
+            title: News
+            links:
+              - title: Hacker News
+                url: https://news.ycombinator.com
+  - title: Reading list
+    columns:
+      - size: full
+        widgets:
+          - type: bookmarks
+            title: Blogs
+            links:
+              - title: Andrew Lock
+                url: https://andrewlock.net

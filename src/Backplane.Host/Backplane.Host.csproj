@@ -5,7 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="NetEscapades.Configuration.Yaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Backplane.Abstractions\Backplane.Abstractions.csproj" />
+    <ProjectReference Include="..\Modules\Backplane.Modules.Bookmarks\Backplane.Modules.Bookmarks.csproj" />
     <ProjectReference Include="..\Backplane.ServiceDefaults\Backplane.ServiceDefaults.csproj" />
   </ItemGroup>
 

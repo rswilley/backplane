@@ -1,0 +1,24 @@
+<section class="tile">
+    @if (!string.IsNullOrWhiteSpace(Widget.Title))
+    {
+        <h2 class="tile-title">@Widget.Title</h2>
+    }
+    <ErrorBoundary>
+        <ChildContent>
+            <DynamicComponent Type="Widget.Component" Parameters="_parameters" />
+        </ChildContent>
+        <ErrorContent>
+            <p class="tile-error" role="alert">This widget failed to render.</p>
+        </ErrorContent>
+    </ErrorBoundary>
+</section>
+
+@code {
+    private Dictionary<string, object?> _parameters = [];
+
+    [Parameter, EditorRequired]
+    public WidgetDefinition Widget { get; set; } = null!;
+
+    protected override void OnParametersSet() =>
+        _parameters = new() { ["Settings"] = Widget.Settings, ["Title"] = Widget.Title };
+}

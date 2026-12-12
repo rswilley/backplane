@@ -1,0 +1,20 @@
+@inject DashboardDefinition Dashboard
+@inject IEnumerable<IDashboardModule> Modules
+
+<nav class="nav">
+    <a class="brand" href="/">Backplane</a>
+    <ul>
+        @foreach (var item in Dashboard.Pages)
+        {
+            <li><NavLink href="@PageHref(item)">@item.Title</NavLink></li>
+        }
+        @foreach (var item in Modules.SelectMany(m => m.Navigation))
+        {
+            <li><NavLink href="@item.Href">@item.Title</NavLink></li>
+        }
+    </ul>
+</nav>
+
+@code {
+    private static string PageHref(PageDefinition definition) => "/p/" + definition.Slug;
+}

@@ -2,4 +2,9 @@
 
   <!-- Contracts that modules build against. Depends on nothing else in this repo (enforced by Backplane.Architecture.Tests). -->
 
+  <ItemGroup>
+    <!-- ASP.NET Core component types and Microsoft.Extensions abstractions, as architecture.md allows. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>

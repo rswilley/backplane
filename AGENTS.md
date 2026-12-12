@@ -11,8 +11,8 @@ Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, MySQL 8 wit
 [ElementSql](https://github.com/rswilley/ElementSql) and Flyway, Keycloak/OIDC, xUnit v3 +
 NSubstitute + Testcontainers. Deployed as containers with Docker Compose on a VPS or homelab.
 
-> **Status:** skeleton. The solution, CI and standards are in place; there are no modules or
-> widgets yet. Keep the Layout and Commands sections current as the solution grows.
+> **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
+> only module so far is Bookmarks. Keep the Layout and Commands sections current as the solution grows.
 
 ## Ground rules
 
@@ -36,9 +36,11 @@ NSubstitute + Testcontainers. Deployed as containers with Docker Compose on a VP
 ```
 src/Backplane.AppHost/            Aspire orchestration (AddDotnetProject, Aspire 17)
 src/Backplane.ServiceDefaults/    Telemetry, health checks (/alive, /health in Development), resilience
-src/Backplane.Abstractions/       Module and widget contracts (empty until the first contract lands)
-src/Backplane.Host/               Blazor Server app
-src/Modules/Backplane.Modules.*/  One project per module (none yet)
+src/Backplane.Abstractions/       Module and widget contracts (IDashboardModule, [Widget], DashboardWidget<T>)
+src/Backplane.Host/               Blazor Server app (AddBackplane / MapBackplane, YAML dashboard, pages)
+src/Modules/Backplane.Modules.*/  One project per module
+src/Modules/Backplane.Modules.Bookmarks/  Example module: a titled list of links (template for module authors)
+backplane.example.yml             Example dashboard file, used in Development
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
 docs/standards/                   Coding standards
@@ -47,8 +49,7 @@ docs/factory.md                   How issues become merged pull requests (labels
 scripts/setup-github.sh           Applies the GitHub settings the factory relies on
 ```
 
-Planned but not created yet: the example modules (`src/Modules/Backplane.Modules.Bookmarks/`,
-`src/Modules/Backplane.Modules.Rss/`) and `tests/Backplane.Testing/` (shared MySQL fixture).
+Planned but not created yet: the RSS example module (`src/Modules/Backplane.Modules.Rss/`) and `tests/Backplane.Testing/` (shared MySQL fixture).
 Create each in the issue that first needs it.
 
 Package versions live only in `Directory.Packages.props`. Shared build settings live only in

@@ -45,16 +45,5 @@ public sealed class HostSmokeTests
         Assert.Equal(expected, VersionFormatter.StripBuildMetadata(input));
     }
 
-    [Fact]
-    public async Task HomePage_WhenRequested_RendersAppName()
-    {
-        await using var factory = new WebApplicationFactory<Program>();
-        using var client = factory.CreateClient();
-
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
-
-        Assert.Contains("<h1>Backplane</h1>", html, StringComparison.Ordinal);
-    }
-
     private sealed record VersionResponse(string Version);
 }

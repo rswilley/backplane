@@ -1,0 +1,42 @@
+@page "/"
+@page "/p/{slug}"
+@inject DashboardDefinition Dashboard
+@inject NavigationManager Navigation
+
+@if (_page is not null)
+{
+    <PageTitle>@_page.Title - Backplane</PageTitle>
+    <PageView Page="_page" />
+}
+else if (Slug is null)
+{
+    <PageTitle>Backplane</PageTitle>
+    <h1>Backplane</h1>
+    @if (Dashboard.FileFound)
+    {
+        <p>The dashboard file <code>@Dashboard.FilePath</code> has no pages.</p>
+    }
+    else
+    {
+        <p>No dashboard is configured. Backplane looked for <code>@Dashboard.FilePath</code>.</p>
+    }
+}
+
+@code {
+    [Parameter]
+    public string? Slug { get; set; }
+
+    private PageDefinition? _page;
+
+    protected override void OnParametersSet()
+    {
+        _page = Slug is null
+            ? Dashboard.Pages.FirstOrDefault()
+            : Dashboard.Pages.FirstOrDefault(p => string.Equals(p.Slug, Slug, StringComparison.OrdinalIgnoreCase));
+
+        if (_page is null && Slug is not null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

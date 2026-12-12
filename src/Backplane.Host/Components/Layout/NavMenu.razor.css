@@ -1,0 +1,29 @@
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.brand {
+    font-weight: bold;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+::deep a {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+::deep a.active {
+    font-weight: bold;
+}
