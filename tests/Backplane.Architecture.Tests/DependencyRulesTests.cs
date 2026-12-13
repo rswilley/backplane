@@ -62,4 +62,33 @@ public sealed class DependencyRulesTests
 
         Assert.Empty(violations);
     }
+
+    [Fact]
+    public void Host_HasNothingKeycloakSpecific()
+    {
+        var host = Repository.SourceProjects.Single(p => Repository.NameOf(p) == "Backplane.Host");
+        var packages = Repository.PackageReferencesOf(host)
+            .Where(name => name.Contains("Keycloak", StringComparison.OrdinalIgnoreCase));
+        var sources = host.Directory!.EnumerateFiles("*.*", SearchOption.AllDirectories)
+            .Where(f => f.Extension is ".cs" or ".razor" or ".json" or ".csproj" or ".yml")
+            .Where(f => !f.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !f.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Where(f => File.ReadAllText(f.FullName).Contains("keycloak", StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.Name);
+
+        Assert.Empty(packages);
+        Assert.Empty(sources);
+    }
+
+    [Fact]
+    public void DevRealm_HasTheBackplaneClientAndOneUser()
+    {
+        var path = Path.Combine(Repository.Root.FullName, "src", "Backplane.AppHost", "realms", "backplane-realm.json");
+        using var realm = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+
+        var clients = realm.RootElement.GetProperty("clients").EnumerateArray().Select(c => c.GetProperty("clientId").GetString());
+        Assert.Equal(["backplane"], clients);
+        Assert.Equal(1, realm.RootElement.GetProperty("users").GetArrayLength());
+        Assert.Equal("${BACKPLANE_CLIENT_SECRET}", realm.RootElement.GetProperty("clients")[0].GetProperty("secret").GetString());
+    }
 }

@@ -102,7 +102,7 @@ public sealed class LoadingWidgetPageTests
     }
 
     private static WebApplicationFactory<Program> CreateFactory(ControllableLoader loader) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHost.CreateFactory().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Backplane:DashboardFile", DashboardFiles.Write(Dashboard));
             builder.ConfigureTestServices(services =>

@@ -1,0 +1,12 @@
+@using System.Security.Claims
+@using Backplane.Host.Authentication
+
+<AuthorizeView>
+    <Authorized>
+        <form class="user-menu" method="post" action="/account/logout">
+            <AntiforgeryToken />
+            <span class="name">@UserDisplayName.For(context.User)</span>
+            <button type="submit">Sign out</button>
+        </form>
+    </Authorized>
+</AuthorizeView>

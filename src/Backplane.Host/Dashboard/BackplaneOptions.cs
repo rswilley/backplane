@@ -11,6 +11,27 @@ internal sealed record BackplaneOptions
     public ForwardedHeadersSettings ForwardedHeaders { get; init; } = new();
 
     public DataProtectionSettings DataProtection { get; init; } = new();
+
+    public AuthenticationSettings Authentication { get; init; } = new();
+}
+
+internal sealed record AuthenticationSettings
+{
+    public OidcSettings Oidc { get; init; } = new();
+}
+
+/// <summary>Sign-in against any OpenID Connect provider. The client secret comes from user-secrets or an environment variable only.</summary>
+internal sealed record OidcSettings
+{
+    /// <summary>The provider's issuer URL, such as <c>https://id.example.com/realms/main</c>.</summary>
+    public string? Authority { get; init; }
+
+    public string? ClientId { get; init; }
+
+    public string? ClientSecret { get; init; }
+
+    /// <summary>Scopes to request, separated by spaces or commas.</summary>
+    public string Scopes { get; init; } = "openid profile email";
 }
 
 /// <summary>Reverse proxies whose <c>X-Forwarded-*</c> headers are trusted, on top of loopback, which is always trusted.</summary>

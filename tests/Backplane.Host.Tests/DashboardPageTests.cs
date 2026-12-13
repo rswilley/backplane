@@ -117,7 +117,7 @@ public sealed class DashboardPageTests
     }
 
     private static WebApplicationFactory<Program> CreateFactory(string dashboardFile) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHost.CreateFactory().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Backplane:DashboardFile", dashboardFile);
             builder.ConfigureTestServices(services => services.AddSingleton<IDashboardModule, TestModule>());

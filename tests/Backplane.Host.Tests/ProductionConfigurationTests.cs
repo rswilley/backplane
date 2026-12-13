@@ -137,7 +137,7 @@ public sealed class ProductionConfigurationTests
 
     // TestServer has no client address, so a startup filter sets the one the proxy would connect from.
     private static WebApplicationFactory<Program> CreateFactory(params (string Key, string Value)[] settings) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHost.CreateFactory().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Backplane:DashboardFile", "/nonexistent/production.yml");
             foreach (var (key, value) in settings)

@@ -1,4 +1,5 @@
 using Backplane.Abstractions;
+using Backplane.Host.Authentication;
 using Backplane.Host.Components;
 using Backplane.Host.Dashboard;
 using Microsoft.AspNetCore.DataProtection;
@@ -26,6 +27,7 @@ public static class BackplaneExtensions
             .ValidateOnStart();
 
         builder.Services.AddSingleton<IValidateOptions<BackplaneOptions>, BackplaneOptionsValidator>();
+        builder.AddBackplaneAuthentication();
 
         builder.Services.AddOptions<ForwardedHeadersOptions>()
             .Configure<IOptions<BackplaneOptions>>((options, backplane) => ConfigureForwardedHeaders(options, backplane.Value.ForwardedHeaders));
@@ -63,6 +65,7 @@ public static class BackplaneExtensions
         app.MapStaticAssets();
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
+        app.MapAccountEndpoints();
 
         return app;
     }
