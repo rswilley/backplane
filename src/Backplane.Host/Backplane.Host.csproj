@@ -2,7 +2,27 @@
 
   <PropertyGroup>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <Version>0.1.0</Version>
   </PropertyGroup>
+
+  <!-- Container image, built with `dotnet publish -t:PublishContainer` (no Dockerfile). The SDK's default base
+       image is mcr.microsoft.com/dotnet/aspnet, which runs as the non-root `app` user. TLS is terminated by a reverse proxy. -->
+  <PropertyGroup>
+    <ContainerRepository>swilleylabs/backplane</ContainerRepository>
+    <ContainerRuntimeIdentifier>linux-x64</ContainerRuntimeIdentifier>
+    <ContainerUser>app</ContainerUser>
+    <ContainerImageTags>$(Version);latest</ContainerImageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ContainerPort Include="8080" Type="tcp" />
+    <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="8080" />
+    <ContainerEnvironmentVariable Include="Backplane__DashboardFile" Value="/config/backplane.yml" />
+    <ContainerEnvironmentVariable Include="Backplane__DataProtection__KeyDirectory" Value="/home/app/keys" />
+    <ContainerLabel Include="org.opencontainers.image.source" Value="https://github.com/swilleylabs/backplane" />
+    <ContainerLabel Include="org.opencontainers.image.version" Value="$(Version)" />
+    <ContainerLabel Include="org.opencontainers.image.revision" Value="$(SourceRevisionId)" Condition="'$(SourceRevisionId)' != ''" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="NetEscapades.Configuration.Yaml" />
