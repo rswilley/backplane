@@ -21,7 +21,7 @@ If a rule here could be enforced by a tool, propose doing that instead of adding
 
 - [csharp.md](csharp.md): language and style choices
 - [architecture.md](architecture.md): projects, modules, widgets, vertical slices
-- [data-access.md](data-access.md): ElementSql, SQL, MySQL, Flyway migrations
+- [data-access.md](data-access.md): ElementSql, SQL, MySQL, DbUp migrations
 - [blazor.md](blazor.md): components, pages, widgets
 - [testing.md](testing.md): xUnit, NSubstitute, integration tests
 - [security.md](security.md): auth, secrets, SQL safety, the public repo

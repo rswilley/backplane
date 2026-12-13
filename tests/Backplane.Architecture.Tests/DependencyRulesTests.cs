@@ -48,4 +48,18 @@ public sealed class DependencyRulesTests
 
         Assert.Empty(violations);
     }
+
+    [Theory]
+    [InlineData("ElementSql")]
+    [InlineData("MySqlConnector")]
+    public void Abstractions_DoesNotReferenceDataPackages(string package)
+    {
+        var project = Repository.SourceProjects.Single(p => Repository.NameOf(p) == Abstractions);
+
+        var violations = Repository.PackageReferencesOf(project)
+            .Where(name => name.StartsWith(package, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        Assert.Empty(violations);
+    }
 }

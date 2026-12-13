@@ -8,7 +8,10 @@ follows these standards is still the recommended shape.
 
 - **[ElementSql](https://github.com/rswilley/ElementSql)** over Dapper for all app data access.
 - **MySQL 8** is the supported database. The driver is **MySqlConnector**.
-- **Flyway** owns the schema. The app never creates or alters tables at runtime.
+- **`Backplane.Data.MySql`** (planned, optional) gives a module its storage manager and runs its
+  migrations, using **DbUp**. The choice is recorded in
+  [0001-module-data.md](../decisions/0001-module-data.md).
+- The migration runner owns the schema. The app never creates or alters tables any other way.
 
 The connection factory is configurable, so you can register another Dapper-supported provider.
 But **SQL in this repo is written for MySQL.** Keep it portable where that's free (standard joins,
@@ -59,17 +62,21 @@ matrix plus fixes for the dialect differences.
 Entities are `record`s that derive from `EntityBase<ulong>`, with `[Table("...")]` and `[Key]`
 on `Id`.
 
-## Migrations (Flyway)
+## Migrations (DbUp)
 
 - Each module's migrations live in the module, in `Migrations/V{n}__Description.sql` (for example
-  `V3__Add_budget_rollover.sql`). Host-owned tables live in `src/Backplane.Host/Migrations`.
-- Each module has its own Flyway history table (`flyway_history_<moduleid>`), so version
-  numbers are per module.
+  `V3__Add_budget_rollover.sql`), embedded in the module's assembly. The runner finds them
+  relative to that assembly, so this works for modules from NuGet. Host-owned tables, if any,
+  live in `src/Backplane.Host/Migrations` the same way.
+- The host runs every registered data module's migrations **at startup, before it serves
+  requests**. If a migration fails, the host refuses to start.
+- Each module has its own history table (`dbup_history_<moduleid>`), so version numbers
+  are per module.
 - **Never edit a migration that has been merged.** Fix it with a new migration.
-- **Forward-only and backward compatible.** A deploy runs migrations, then starts the new app,
-  so the schema must also work with the previous release. Use expand/contract: add the new
+- **Forward-only and backward compatible.** A deploy runs migrations, then serves with the new
+  app (both happen when the new container starts), so the schema must also work with the previous release. Use expand/contract: add the new
   column, ship code that uses it, then remove the old column in a later release.
 - Destructive changes (`DROP`, narrowing a type, `NOT NULL` without a default on a populated
   table) must say so in the PR title and include a note on what happens to existing data.
-- Seed data for local development goes in `db/dev/`, outside the migration folders, so Flyway
+- Seed data for local development goes in `db/dev/`, outside the migration folders, so the runner
   never runs it in production.
