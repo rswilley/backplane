@@ -18,14 +18,11 @@
     <ContainerPort Include="8080" Type="tcp" />
     <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="8080" />
     <ContainerEnvironmentVariable Include="Backplane__DashboardFile" Value="/config/backplane.yml" />
-    <ContainerEnvironmentVariable Include="Backplane__DataProtection__KeyDirectory" Value="/data/keys" />
+    <ContainerEnvironmentVariable Include="Backplane__DataProtection__KeyDirectory" Value="/home/app/keys" />
     <ContainerLabel Include="org.opencontainers.image.source" Value="https://github.com/swilleylabs/backplane" />
     <ContainerLabel Include="org.opencontainers.image.version" Value="$(Version)" />
     <ContainerLabel Include="org.opencontainers.image.revision" Value="$(SourceRevisionId)" Condition="'$(SourceRevisionId)' != ''" />
   </ItemGroup>
-
-  <PropertyGroup>
-  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="NetEscapades.Configuration.Yaml" />

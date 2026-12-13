@@ -38,14 +38,14 @@ Put it behind a reverse proxy that terminates TLS.
 dotnet publish src/Backplane.Host -t:PublishContainer     # builds swilleylabs/backplane:0.1.0 and :latest locally
 docker run --rm -p 8080:8080 \
   -v "$PWD/backplane.yml:/config/backplane.yml:ro" \
-  -v backplane-keys:/data/keys \
+  -v backplane-keys:/home/app \
   swilleylabs/backplane:latest
 ```
 
 | Setting | Container default | Purpose |
 |---|---|---|
 | `Backplane__DashboardFile` | `/config/backplane.yml` | The dashboard file. A missing file is logged with its full path. |
-| `Backplane__DataProtection__KeyDirectory` | `/data/keys` | Where cookie keys are kept; mount a volume so they survive redeploys. |
+| `Backplane__DataProtection__KeyDirectory` | `/home/app/keys` | Where cookie keys are kept. Mount a volume at `/home/app` (it exists in the image and belongs to the `app` user, so a new volume is writable) so keys survive redeploys. |
 | `Backplane__ForwardedHeaders__KnownProxies__0` | none | Proxy IP whose `X-Forwarded-For`/`-Proto` headers are trusted. |
 | `Backplane__ForwardedHeaders__KnownNetworks__0` | none | Same, as a CIDR network such as `172.16.0.0/12`. |
 
