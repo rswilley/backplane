@@ -65,7 +65,8 @@ Option B.
 1. `Backplane.Data.MySql` package: named connection registration and ElementSql storage manager.
 2. Migration runner (DbUp): embedded `V{n}__*.sql`, `dbup_history_<moduleid>` per module, runs at
    host startup before serving, takes a lock, fails startup on error.
-3. MySQL in the AppHost, replacing the Flyway registration.
+3. Add MySQL to the AppHost, and update the stale Flyway comment in
+   `src/Backplane.AppHost/AppHost.cs` (no Flyway registration exists to replace).
 4. `tests/Backplane.Testing/`: shared MySQL fixture that calls the runner.
 5. Only if the runner needs it: a contract in Abstractions for a module to declare its migrations
    assembly.
