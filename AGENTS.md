@@ -42,9 +42,9 @@ src/Modules/Backplane.Modules.*/  One project per module (none yet)
 tests/Backplane.Host.Tests/       Host tests (WebApplicationFactory)
 tests/Backplane.Architecture.Tests/  Dependency rules and build-setting rules, read from the .csproj files
 docs/standards/                   Coding standards
-docs/factory.md                   How issues become merged pull requests (labels, workflows, setup)
-.github/workflows/                CI and the agent workflows
-scripts/setup-github.sh           Applies the GitHub settings the factory relies on
+docs/factory.md                   The agent factory: shared in swilleylabs/.github; what is specific here
+.github/workflows/                CI, and factory.yml, which calls the shared agent workflows
+.github/actions/factory-setup/    .NET SDK and Aspire CLI setup, for CI and the agents
 ```
 
 Planned but not created yet: the example modules (`src/Modules/Backplane.Modules.Bookmarks/`,

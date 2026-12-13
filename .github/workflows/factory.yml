@@ -1,0 +1,63 @@
+name: Factory
+
+# Runs the swilleylabs agent factory for this repository: plan, implement, review and fix.
+# The workflows themselves live in swilleylabs/.github; see docs/factory.md there. The .NET setup
+# is in .github/actions/factory-setup.
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  implement:
+    if: github.event_name == 'issues'
+    uses: swilleylabs/.github/.github/workflows/agent-implement.yml@v1
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    with: &factory
+      maintainer: ${{ vars.FACTORY_MAINTAINER }}
+      # The agents run these, and fix until they pass, before they commit.
+      verify: |
+        dotnet format Backplane.slnx
+        dotnet build Backplane.slnx
+        dotnet test --solution Backplane.slnx
+      # The tools those commands need, in Claude Code's allow-list syntax.
+      allowed-tools: "Bash(dotnet restore:*),Bash(dotnet build:*),Bash(dotnet test:*),Bash(dotnet format:*),Bash(dotnet new:*),Bash(dotnet add:*),Bash(dotnet list:*)"
+
+  review:
+    if: github.event_name == 'pull_request' && github.event.action != 'labeled'
+    uses: swilleylabs/.github/.github/workflows/agent-review.yml@v1
+    # Queue instead of cancelling: the fix job's own push starts the next review, and cancelling
+    # would stop the fix job before it reports what it changed.
+    concurrency:
+      group: agent-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    with: *factory
+
+  fix:
+    if: github.event_name == 'pull_request' && github.event.action == 'labeled'
+    uses: swilleylabs/.github/.github/workflows/agent-fix.yml@v1
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    with: *factory
