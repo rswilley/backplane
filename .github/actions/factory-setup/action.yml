@@ -1,0 +1,18 @@
+name: Factory setup
+description: Installs the .NET SDK and the Aspire CLI before an agent builds or tests Backplane.
+
+# The factory's workflows (swilleylabs/.github) run this after checking out the repository.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # The AppHost needs the Aspire CLI to build. Install the version that matches the Aspire packages.
+    - name: Install Aspire CLI
+      shell: bash
+      run: |
+        version=$(grep -oP 'Include="Aspire.Hosting.AppHost" Version="\K[^"]+' Directory.Packages.props)
+        dotnet tool install --global Aspire.Cli --version "$version"
+        echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"

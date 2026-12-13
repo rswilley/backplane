@@ -23,16 +23,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      # The AppHost needs the Aspire CLI to build. Install the version that matches the Aspire packages.
-      - name: Install Aspire CLI
-        run: |
-          version=$(grep -oP 'Include="Aspire.Hosting.AppHost" Version="\K[^"]+' Directory.Packages.props)
-          dotnet tool install --global Aspire.Cli --version "$version"
-          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+      # The .NET SDK and the Aspire CLI, shared with the factory's agents.
+      - name: Set up the stack
+        uses: ./.github/actions/factory-setup
 
       - name: Restore
         run: dotnet restore Backplane.slnx
