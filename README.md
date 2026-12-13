@@ -13,9 +13,13 @@ modules live in your own repository and reference Backplane, instead of in a for
 
 ## Stack
 
-.NET 11 / C# 15 · Blazor (Interactive Server) · Aspire · MySQL 8 with
-[ElementSql](https://github.com/rswilley/ElementSql) and Flyway · OIDC (Keycloak) ·
-xUnit v3, NSubstitute, Testcontainers. Deployed as containers with Docker Compose.
+.NET 11 / C# 15 · Blazor (Interactive Server) · Aspire · OIDC sign-in (any provider;
+Keycloak for local development) · xUnit v3, NSubstitute, Testcontainers. Deployed as containers
+with Docker Compose.
+
+Modules bring their own data. The modules in this repository that store data use MySQL 8 with
+[ElementSql](https://github.com/rswilley/ElementSql) and Flyway, but a module you write can use
+any store, or none.
 
 ## Running locally
 

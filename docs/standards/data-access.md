@@ -2,6 +2,10 @@
 
 ## Stack
 
+These rules cover modules in this repository (and the host, if it ever owns tables). Backplane
+doesn't require a database: a module written elsewhere may use any store, or none. A module that
+follows these standards is still the recommended shape.
+
 - **[ElementSql](https://github.com/rswilley/ElementSql)** over Dapper for all app data access.
 - **MySQL 8** is the supported database. The driver is **MySqlConnector**.
 - **Flyway** owns the schema. The app never creates or alters tables at runtime.
