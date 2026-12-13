@@ -1,6 +1,6 @@
 name: Agent - fix on request
 
-# Starts when the repository owner adds agent:fix to a pull request on an agent/* branch.
+# Starts when the maintainer (the FACTORY_MAINTAINER variable) adds agent:fix to a pull request on an agent/* branch.
 # The fixer addresses the owner's comments posted since the last commit, using the reviewer's
 # findings as context, then pushes; the push starts CI and a new review. See docs/factory.md.
 
@@ -15,7 +15,7 @@ jobs:
   fix:
     if: >-
       github.event.label.name == 'agent:fix'
-      && github.event.sender.login == github.repository_owner
+      && github.event.sender.login == vars.FACTORY_MAINTAINER
       && startsWith(github.event.pull_request.head.ref, 'agent/')
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -54,7 +54,7 @@ jobs:
         id: feedback
         env:
           GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
+          OWNER: ${{ vars.FACTORY_MAINTAINER }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OUT: ${{ runner.temp }}/maintainer-feedback.md
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -70,7 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "agent:fix found no comments from @${{ github.repository_owner }} since the last commit. Comment with what to change, then add the label again."
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "agent:fix found no comments from @${{ vars.FACTORY_MAINTAINER }} since the last commit. Comment with what to change, then add the label again."
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.feedback.outputs.count != '0'

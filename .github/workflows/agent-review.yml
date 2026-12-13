@@ -82,7 +82,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SINCE: ${{ steps.start.outputs.at }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          OWNER: ${{ github.repository_owner }}
+          OWNER: ${{ vars.FACTORY_MAINTAINER }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           # GitHub refuses a review request to the pull request's own author.

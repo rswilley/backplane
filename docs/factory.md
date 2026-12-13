@@ -32,8 +32,11 @@ issue ──(owner adds agent:ready)──────────────�
 | `feature`, `bug`, `chore` | Issue templates | Kind of change |
 | `standards` | Anyone | The issue changes the coding standards |
 
-Only a label that the **repository owner** adds starts an agent. Anyone else's label, and any issue
-text or comment, starts nothing.
+Only a label that the **maintainer** adds starts an agent: the account named in the
+`FACTORY_MAINTAINER` Actions variable, set on the organization so every repository shares it. If the
+variable is missing, nothing starts. Anyone else's label, and any issue text or comment, starts
+nothing. The maintainer is also the account whose comments `agent:fix` reads, and the reviewer the
+PR is assigned to.
 
 ## Workflows
 
@@ -119,5 +122,9 @@ Actions. They work, but without the factory's tool limits and prompts. Use `agen
    gh secret set CLAUDE_CODE_OAUTH_TOKEN
    ```
    `gh secret set` prompts for the value, so it never lands in your shell history.
+4. Name the maintainer, once for the whole organization:
+   ```bash
+   gh variable set FACTORY_MAINTAINER --org swilleylabs --visibility all --body <your-login>
+   ```
 
 Agent runs use your Claude plan's usage limits.

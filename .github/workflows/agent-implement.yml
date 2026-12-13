@@ -1,6 +1,6 @@
 name: Agent - implement issue
 
-# Starts when the repository owner labels an issue:
+# Starts when the maintainer (the FACTORY_MAINTAINER variable) labels an issue:
 #   agent:plan  -> the agent posts an implementation plan on the issue and changes nothing
 #   agent:ready -> the agent implements the issue on an agent/<issue>-<slug> branch and opens a PR
 # See docs/factory.md.
@@ -20,10 +20,10 @@ concurrency:
 
 jobs:
   implement:
-    # Only the owner's own label starts an agent. The action also checks for write access.
+    # Only the maintainer's own label starts an agent. The action also checks for write access.
     if: >-
       (github.event.label.name == 'agent:ready' || github.event.label.name == 'agent:plan')
-      && github.event.sender.login == github.repository_owner
+      && github.event.sender.login == vars.FACTORY_MAINTAINER
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # GH_TOKEN (the read-only workflow token) is set only on the workflow's own steps. The agent
