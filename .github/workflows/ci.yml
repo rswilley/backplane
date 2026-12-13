@@ -39,3 +39,45 @@ jobs:
       # Integration tests start MySQL with Testcontainers; Docker is preinstalled on ubuntu-latest.
       - name: Test
         run: dotnet test --solution Backplane.slnx -c Release --no-build
+
+      # Pull requests build the image to a file, so a broken container setup fails here.
+      # Nothing is pushed, and this job has no packages permission.
+      - name: Build the image
+        if: github.event_name == 'pull_request'
+        run: >-
+          dotnet publish src/Backplane.Host -c Release -t:PublishContainer
+          -p:ContainerArchiveOutputPath="$RUNNER_TEMP/backplane.tar.gz"
+          -p:SourceRevisionId="$GITHUB_SHA"
+
+  # Publishes the Host image to GHCR after every merge to main. The only job with packages: write,
+  # and it never runs for pull requests.
+  publish-image:
+    name: Publish image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the stack
+        uses: ./.github/actions/factory-setup
+
+      # Tags: the version from Backplane.Host.csproj, latest, and sha-<short sha> so every
+      # merge has a tag to roll back to.
+      - name: Build and push the image
+        env:
+          SDK_CONTAINER_REGISTRY_UNAME: ${{ github.actor }}
+          SDK_CONTAINER_REGISTRY_PWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(dotnet msbuild src/Backplane.Host/Backplane.Host.csproj -getProperty:Version)
+          tags="$version;latest;sha-${GITHUB_SHA::7}"
+          dotnet publish src/Backplane.Host -c Release -t:PublishContainer \
+            -p:ContainerRegistry=ghcr.io \
+            -p:SourceRevisionId="$GITHUB_SHA" \
+            "-p:ContainerImageTags=\"$tags\""
