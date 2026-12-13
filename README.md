@@ -18,7 +18,7 @@ Keycloak for local development) · xUnit v3, NSubstitute, Testcontainers. Deploy
 with Docker Compose.
 
 Modules bring their own data. The modules in this repository that store data use MySQL 8 with
-[ElementSql](https://github.com/rswilley/ElementSql) and Flyway, but a module you write can use
+[ElementSql](https://github.com/rswilley/ElementSql) and DbUp, but a module you write can use
 any store, or none.
 
 ## Running locally

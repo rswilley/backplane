@@ -7,7 +7,7 @@
 | Test framework | **xUnit v3** |
 | Assertions | xUnit's built-in `Assert` |
 | Substitutes | **NSubstitute** |
-| Database | **Testcontainers** (MySQL 8), with Flyway migrations applied |
+| Database | **Testcontainers** (MySQL 8), with each module's migrations applied by the same runner the host uses (no Flyway) |
 | Time | `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`) |
 | Blazor components | bUnit |
 | Host end to end | `WebApplicationFactory` with a test authentication handler |
@@ -49,7 +49,8 @@ Use `Received()` only when the call itself is the behaviour, such as "the email 
 - One test project per production project: `tests/<Project>.Tests`. Folders mirror the
   production project (`Features/Items/Import/ImportItemsTests.cs`).
 - Integration tests sit in the same project, in classes that use the shared MySQL fixture from
-  `Backplane.Testing`, and are marked `[Trait("Category", "Integration")]`.
+  `Backplane.Testing` (it starts MySQL and runs the module's embedded migrations through the
+  migration runner), and are marked `[Trait("Category", "Integration")]`.
 - The test class is named `<ClassUnderTest>Tests`.
 - Test methods are named **`Method_Scenario_ExpectedResult`**:
   `ImportAsync_WhenRowIsDuplicate_SkipsRowAndReportsIt`.

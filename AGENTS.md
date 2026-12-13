@@ -10,7 +10,7 @@ specific to one person's setup.
 Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, OIDC sign-in (any provider;
 Keycloak for local development), xUnit v3 + NSubstitute + Testcontainers. Deployed as containers
 with Docker Compose on a VPS or homelab. Modules own their data: modules in this repository that
-store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and Flyway, but
+store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and DbUp (via the optional `Backplane.Data.MySql` package, planned), but
 the host doesn't require a database and modules written elsewhere may use any store.
 
 > **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
@@ -29,7 +29,7 @@ the host doesn't require a database and modules written elsewhere may use any st
   expression over every case, with no `_` arm
   (see [csharp.md](docs/standards/csharp.md#unions-for-outcomes)).
 - **Migrations are forward-only.** Never edit a merged migration. Add a new one. Each module
-  owns `Migrations/V{n}__Description.sql`.
+  owns `Migrations/V{n}__Description.sql`, embedded in its assembly and run by the host at startup.
 - **Test against real MySQL** (Testcontainers), not mocks. Use NSubstitute only at seams you own.
 - **Never commit secrets.** Use user-secrets locally and environment variables in production.
 
@@ -53,7 +53,7 @@ docs/factory.md                   The agent factory: shared in swilleylabs/.gith
 .github/actions/factory-setup/    .NET SDK and Aspire CLI setup, for CI and the agents
 ```
 
-Planned but not created yet: `tests/Backplane.Testing/` (shared MySQL fixture).
+Planned but not created yet: `tests/Backplane.Testing/` (shared MySQL fixture that applies migrations with the runner).
 Create it in the issue that first needs it.
 
 Package versions live only in `Directory.Packages.props`. Shared build settings live only in

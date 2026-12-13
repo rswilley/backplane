@@ -12,7 +12,7 @@
 
 ```
 src/
-  Backplane.AppHost/            Aspire orchestration (MySQL, Keycloak, Flyway, Host)
+  Backplane.AppHost/            Aspire orchestration (MySQL, Keycloak, Host)
   Backplane.ServiceDefaults/    OpenTelemetry, health checks, resilience
   Backplane.Abstractions/       Contracts modules build against. Kept small.
   Backplane.Host/               Blazor Server app
@@ -21,15 +21,17 @@ src/
 tests/
   Backplane.<Project>.Tests/    One test project per production project
   Backplane.Architecture.Tests/ Enforces the dependency rules below
-  Backplane.Testing/            Shared test fixtures (MySQL container, migrations)
+  Backplane.Testing/            Shared test fixtures (MySQL container, migrations applied by the runner)
 ```
 
 ## Dependency rules (enforced by architecture tests)
 
 - `Backplane.Abstractions` depends on nothing in this repo. Outside packages: only
-  `Microsoft.Extensions.*` abstractions, ASP.NET Core component types and ElementSql interfaces.
-- **A module references only `Backplane.Abstractions`.** It never references the Host or another
-  module. This is what lets modules outside this repository work the same way (see Distribution).
+  `Microsoft.Extensions.*` abstractions and ASP.NET Core component types. It never references
+  ElementSql or MySqlConnector, so a module with no data pays nothing for them.
+- **A module references only `Backplane.Abstractions`**, plus the optional `Backplane.Data.MySql`
+  if it stores data in MySQL (see [the decision record](../decisions/0001-module-data.md)). It never
+  references the Host or another module. This is what lets modules outside this repository work the same way (see Distribution).
 - Only the Host references modules. Modules are loaded at compile time: the Host references
   each module project and registers it explicitly in `Program.cs`. There is no assembly scanning
   beyond the registered modules' own assemblies, where the host finds their `[Widget]` types.
@@ -82,7 +84,7 @@ src/Modules/Backplane.Modules.Tasks/
   - table names: `tasks_items`
   - routes: `/tasks/...`
   - authorization policies: `tasks.user`
-  - the Flyway history table: `flyway_history_tasks`
+  - the migration history table: `dbup_history_tasks`
   - config section: `Modules:Tasks`
 - A module id never changes after release. It is part of users' config files and database schema.
 
@@ -101,8 +103,9 @@ src/Modules/Backplane.Modules.Tasks/
 
 - **New example module:** only for something generally useful (bookmarks, RSS, a clock), never
   for one person's setup. Copy the shape above, add `<Name>Module.cs`, reference it from the Host
-  and register it in `Program.cs`. If it has data, add a migrations folder and register it in the
-  AppHost's Flyway setup.
+  and register it in `Program.cs`. If it has data, reference `Backplane.Data.MySql`, add a `Migrations/` folder whose
+  `V{n}__*.sql` files are embedded resources, and register the module's migrations through the
+  data package. The host runs them at startup. The AppHost has no per-module setup.
 - **New package dependency:** add its version to `Directory.Packages.props` (central package
   management) and justify it in the PR description. Prefer the BCL and `Microsoft.Extensions.*`.
 
@@ -118,5 +121,7 @@ instead of forking this one. Not built yet; until then, keep these true so it st
   registration, and `app.MapBackplane()`), not code that only works inside `Program.cs` here.
 - **Nothing in the Host or Abstractions may assume a module lives in this repository.** Modules are
   registered, not discovered by scanning, and they find their own files (migrations, static
-  assets) relative to their own assembly.
+  assets) relative to their own assembly. Migrations are embedded in it and run by the host.
+- **`Backplane.Data.MySql`** is an optional package for modules that store data: an ElementSql
+  storage manager for a named connection, and the migration runner.
 - Packaging, versioning and the template for a user's host project get their own issues.

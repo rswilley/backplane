@@ -27,6 +27,13 @@ internal static class Repository
             .Select(r => Path.GetFileNameWithoutExtension(r.Attribute("Include")!.Value.Replace('\\', '/')))
             .ToArray();
 
+    /// <summary>The names of the NuGet packages that a project references.</summary>
+    public static IReadOnlyList<string> PackageReferencesOf(FileInfo project) =>
+        XDocument.Load(project.FullName)
+            .Descendants("PackageReference")
+            .Select(r => r.Attribute("Include")?.Value ?? r.Attribute("Update")?.Value ?? string.Empty)
+            .ToArray();
+
     /// <summary>The values of an MSBuild property wherever a project sets it.</summary>
     public static IReadOnlyList<string> PropertyValuesOf(FileInfo project, string property) =>
         XDocument.Load(project.FullName)
