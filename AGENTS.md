@@ -7,9 +7,11 @@ Users write their own modules; the plan is to publish Backplane as NuGet package
 [architecture.md](docs/standards/architecture.md#distribution-planned)). Never add a module that is
 specific to one person's setup.
 
-Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, MySQL 8 with
-[ElementSql](https://github.com/rswilley/ElementSql) and Flyway, Keycloak/OIDC, xUnit v3 +
-NSubstitute + Testcontainers. Deployed as containers with Docker Compose on a VPS or homelab.
+Stack: .NET 11 / C# 15, Blazor Web App (Interactive Server), Aspire, OIDC sign-in (any provider;
+Keycloak for local development), xUnit v3 + NSubstitute + Testcontainers. Deployed as containers
+with Docker Compose on a VPS or homelab. Modules own their data: modules in this repository that
+store data use MySQL 8 with [ElementSql](https://github.com/rswilley/ElementSql) and Flyway, but
+the host doesn't require a database and modules written elsewhere may use any store.
 
 > **Status:** early. The host reads pages from a YAML file and renders widgets from modules; the
 > example modules are Bookmarks and RSS. Keep the Layout and Commands sections current as the solution grows.
