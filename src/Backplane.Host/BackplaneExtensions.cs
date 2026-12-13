@@ -25,6 +25,8 @@ public static class BackplaneExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        builder.Services.AddSingleton<IValidateOptions<BackplaneOptions>, BackplaneOptionsValidator>();
+
         builder.Services.AddOptions<ForwardedHeadersOptions>()
             .Configure<IOptions<BackplaneOptions>>((options, backplane) => ConfigureForwardedHeaders(options, backplane.Value.ForwardedHeaders));
         builder.Services.AddDataProtection();

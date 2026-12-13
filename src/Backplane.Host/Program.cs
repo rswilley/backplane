@@ -28,7 +28,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 
 // Behind a proxy the app listens on HTTP only. Redirecting then would warn about a missing HTTPS port,
 // so redirect only when the app knows one. The proxy's X-Forwarded-Proto already marks requests as https.
-if (HttpsPort.IsKnown(app))
+if (HttpsPort.IsKnown(app.Configuration))
 {
     app.UseHttpsRedirection();
 }
