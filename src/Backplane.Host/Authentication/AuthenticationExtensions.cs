@@ -94,6 +94,14 @@ internal static class AuthenticationExtensions
         // Tokens aren't kept in the cookie until a feature needs them.
         options.SaveTokens = false;
 
+        // Without a saved id token there is no id_token_hint, so identify the client with client_id,
+        // which RP-Initiated Logout 1.0 allows instead. Providers need it to accept post_logout_redirect_uri.
+        options.Events.OnRedirectToIdentityProviderForSignOut = context =>
+        {
+            context.ProtocolMessage.ClientId = context.Options.ClientId;
+            return Task.CompletedTask;
+        };
+
         // Keep the provider's claim names (sub, name, ...) so nothing depends on a provider's mapping.
         options.MapInboundClaims = false;
         options.GetClaimsFromUserInfoEndpoint = true;

@@ -33,6 +33,8 @@ Everything requires sign-in. The AppHost starts Keycloak with the realm in
 `src/Backplane.AppHost/realms/backplane-realm.json` and passes its settings to the Host. Sign in as user `dev`
 with the **dev-only** password `dev-only-password`. Keycloak starts fresh each run, so edits to the realm file apply
 on the next run. The realm allows the Host's launch-profile URLs (`http://localhost:5076`, `https://localhost:7220`).
+The sign-in cookies are `Secure`; Chromium and Firefox accept them on `http://localhost`, Safari doesn't, so use
+the `https://localhost:7220` profile there.
 
 ## Signing in (any OIDC provider)
 

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Backplane.Host.Tests.Support;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
@@ -181,6 +182,25 @@ public sealed partial class SignInTests
         Assert.False(oidc.SaveTokens);
         Assert.Equal("https://idp.example.test/realms/test", oidc.Authority);
         Assert.Equal(["openid", "profile", "email"], oidc.Scope);
+    }
+
+    [Fact]
+    public async Task SignOut_RedirectToProvider_IncludesClientId()
+    {
+        await using var factory = CreateOidcFactory();
+        _ = factory.Server;
+
+        var oidc = factory.Services.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>().Get(OpenIdConnectDefaults.AuthenticationScheme);
+        var scheme = new AuthenticationScheme(OpenIdConnectDefaults.AuthenticationScheme, null, typeof(OpenIdConnectHandler));
+        var context = new RedirectContext(new DefaultHttpContext(), scheme, oidc, new AuthenticationProperties())
+        {
+            ProtocolMessage = new OpenIdConnectMessage(),
+        };
+
+        await oidc.Events.RedirectToIdentityProviderForSignOut(context);
+
+        Assert.Equal(oidc.ClientId, context.ProtocolMessage.ClientId);
+        Assert.False(string.IsNullOrEmpty(oidc.ClientId));
     }
 
     private static async Task<string?> RedirectUriAfterLoginAsync(string returnUrl)
