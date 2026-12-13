@@ -29,6 +29,30 @@ Prerequisites: the .NET 11 SDK, the [Aspire CLI](https://get.aspire.dev) and Doc
 dotnet run --project src/Backplane.AppHost
 ```
 
+## Running as a container
+
+The image is built by the .NET SDK (no Dockerfile), runs as a non-root user and listens on HTTP port 8080.
+Put it behind a reverse proxy that terminates TLS.
+
+```bash
+dotnet publish src/Backplane.Host -t:PublishContainer     # builds swilleylabs/backplane:0.1.0 and :latest locally
+docker run --rm -p 8080:8080 \
+  -v "$PWD/backplane.yml:/config/backplane.yml:ro" \
+  -v backplane-keys:/data/keys \
+  swilleylabs/backplane:latest
+```
+
+| Setting | Container default | Purpose |
+|---|---|---|
+| `Backplane__DashboardFile` | `/config/backplane.yml` | The dashboard file. A missing file is logged with its full path. |
+| `Backplane__DataProtection__KeyDirectory` | `/data/keys` | Where cookie keys are kept; mount a volume so they survive redeploys. |
+| `Backplane__ForwardedHeaders__KnownProxies__0` | none | Proxy IP whose `X-Forwarded-For`/`-Proto` headers are trusted. |
+| `Backplane__ForwardedHeaders__KnownNetworks__0` | none | Same, as a CIDR network such as `172.16.0.0/12`. |
+
+Only loopback is trusted by default. If the proxy reaches the container over a Docker network, add that
+network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app will not see the proxy's
+`https` scheme. `/alive` is anonymous and needs no dependencies, so it works as a health check.
+
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) and the [coding standards](docs/standards/README.md) first.

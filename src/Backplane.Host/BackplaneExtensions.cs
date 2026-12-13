@@ -1,7 +1,12 @@
 using Backplane.Abstractions;
 using Backplane.Host.Components;
 using Backplane.Host.Dashboard;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Options;
+using IPNetwork = System.Net.IPNetwork;
 
 namespace Backplane.Host;
 
@@ -19,6 +24,20 @@ public static class BackplaneExtensions
             .BindConfiguration("Backplane")
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        builder.Services.AddOptions<ForwardedHeadersOptions>()
+            .Configure<IOptions<BackplaneOptions>>((options, backplane) => ConfigureForwardedHeaders(options, backplane.Value.ForwardedHeaders));
+        builder.Services.AddDataProtection();
+        builder.Services.AddOptions<DataProtectionOptions>()
+            .Configure<IOptions<BackplaneOptions>>((options, backplane) => options.ApplicationDiscriminator = backplane.Value.DataProtection.ApplicationName);
+        builder.Services.AddOptions<KeyManagementOptions>()
+            .Configure<IOptions<BackplaneOptions>, ILoggerFactory>((options, backplane, loggerFactory) =>
+            {
+                if (!string.IsNullOrWhiteSpace(backplane.Value.DataProtection.KeyDirectory))
+                {
+                    options.XmlRepository = new FileSystemXmlRepository(new DirectoryInfo(backplane.Value.DataProtection.KeyDirectory), loggerFactory);
+                }
+            });
 
         configure(new BackplaneBuilder(builder.Services, builder.Configuration));
 
@@ -44,5 +63,21 @@ public static class BackplaneExtensions
             .AddInteractiveServerRenderMode();
 
         return app;
+    }
+
+    private static void ConfigureForwardedHeaders(ForwardedHeadersOptions options, ForwardedHeadersSettings settings)
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+        // The defaults trust loopback only. Anything else, such as the container network, comes from configuration.
+        foreach (var proxy in settings.KnownProxies)
+        {
+            options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+        }
+
+        foreach (var network in settings.KnownNetworks)
+        {
+            options.KnownIPNetworks.Add(IPNetwork.Parse(network));
+        }
     }
 }
