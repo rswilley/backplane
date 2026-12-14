@@ -53,12 +53,12 @@ Only loopback is trusted by default. If the proxy reaches the container over a D
 network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app will not see the proxy's
 `https` scheme. `/alive` is anonymous and needs no dependencies, so it works as a health check.
 
+## License
+
+[MIT](LICENSE)
+
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) and the [coding standards](docs/standards/README.md) first.
 Every change goes through a pull request, with CI and a review. Most work is done by agents from
 labelled issues; [docs/factory.md](docs/factory.md) explains the flow.
-
-## License
-
-[MIT](LICENSE)
