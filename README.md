@@ -57,7 +57,7 @@ network (or the proxy's address) to `KnownNetworks`/`KnownProxies`, or the app w
 
 [MIT](LICENSE)
 
-## Contributing
+## Contributing to Backplane
 
 Read [AGENTS.md](AGENTS.md) and the [coding standards](docs/standards/README.md) first.
 Every change goes through a pull request, with CI and a review. Most work is done by agents from
