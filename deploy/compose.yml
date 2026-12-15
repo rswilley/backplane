@@ -23,6 +23,7 @@ services:
       Backplane__DataProtection__KeyDirectory: /data/keys
       # Trust X-Forwarded-For/-Proto from Caddy, which reaches the Host over this network.
       Backplane__ForwardedHeaders__KnownNetworks__0: 172.30.250.0/24
+      # These key names are provisional until sign-in (#19) lands; confirm them against its options then.
       Backplane__Oidc__Authority: ${BACKPLANE_OIDC_AUTHORITY:?Set BACKPLANE_OIDC_AUTHORITY in .env}
       Backplane__Oidc__ClientId: ${BACKPLANE_OIDC_CLIENT_ID:?Set BACKPLANE_OIDC_CLIENT_ID in .env}
       Backplane__Oidc__ClientSecret: ${BACKPLANE_OIDC_CLIENT_SECRET:?Set BACKPLANE_OIDC_CLIENT_SECRET in .env}

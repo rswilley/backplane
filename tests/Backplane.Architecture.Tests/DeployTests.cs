@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace Backplane.Architecture.Tests;
 
@@ -24,15 +25,6 @@ public sealed class DeployTests
     }
 
     [Fact]
-    public void Compose_PublishesPortsOnlyForCaddy()
-    {
-        var compose = Read("compose.yml");
-
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(compose, @"^\s+ports:", System.Text.RegularExpressions.RegexOptions.Multiline));
-        Assert.True(compose.IndexOf("caddy:", StringComparison.Ordinal) < compose.IndexOf("ports:", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void Caddyfile_TakesTheDomainFromTheEnvironment()
     {
         Assert.Contains("{$BACKPLANE_DOMAIN}", Read("Caddyfile"), StringComparison.Ordinal);
@@ -48,36 +40,43 @@ public sealed class DeployTests
 
     [Fact]
     [Trait("Category", "Integration")]
-    public async Task Compose_IsValid_WithEnvExample()
+    public async Task Compose_IsValid_AndPublishesPortsOnlyForCaddy()
     {
-        var deploy = Path.Combine(Repository.Root.FullName, "deploy");
-        var dashboard = Path.Combine(deploy, "backplane.yml");
-        var createdDashboard = !File.Exists(dashboard);
-        if (createdDashboard)
-        {
-            File.WriteAllText(dashboard, "pages: []\n");
-        }
-
+        // Work on a copy so the repository is never modified.
+        var directory = Directory.CreateTempSubdirectory("backplane-deploy-");
         try
         {
-            var start = new ProcessStartInfo("docker", ["compose", "--env-file", ".env.example", "config", "--quiet"])
+            var source = Path.Combine(Repository.Root.FullName, "deploy");
+            foreach (var file in Directory.GetFiles(source))
             {
-                WorkingDirectory = deploy,
+                File.Copy(file, Path.Combine(directory.FullName, Path.GetFileName(file)));
+            }
+
+            File.WriteAllText(Path.Combine(directory.FullName, "backplane.yml"), "pages: []\n");
+
+            var start = new ProcessStartInfo("docker", ["compose", "--env-file", ".env.example", "config", "--format", "json"])
+            {
+                WorkingDirectory = directory.FullName,
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
             };
             using var process = Process.Start(start)!;
-            var error = await process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+            var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
             await process.WaitForExitAsync(TestContext.Current.CancellationToken);
 
-            Assert.True(process.ExitCode == 0, error);
+            Assert.True(process.ExitCode == 0, await error);
+
+            using var json = JsonDocument.Parse(await output);
+            var published = json.RootElement.GetProperty("services").EnumerateObject()
+                .Where(service => service.Value.TryGetProperty("ports", out _))
+                .Select(service => service.Name);
+
+            Assert.Equal(["caddy"], published);
         }
         finally
         {
-            if (createdDashboard)
-            {
-                File.Delete(dashboard);
-            }
+            directory.Delete(recursive: true);
         }
     }
 }
