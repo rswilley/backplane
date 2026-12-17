@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using Backplane.Host.Tests.Support;
 using Backplane.ServiceDefaults;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -38,7 +39,7 @@ public sealed class HostSmokeTests
 
     // The example dashboard has an rss widget, which would fetch real feeds.
     private static WebApplicationFactory<Program> CreateFactory() =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHost.CreateFactory().WithWebHostBuilder(builder =>
             builder.UseSetting("Backplane:DashboardFile", "/nonexistent/smoke.yml"));
 
     [Theory]

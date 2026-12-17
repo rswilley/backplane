@@ -33,6 +33,11 @@ if (HttpsPort.IsKnown(app.Configuration))
     app.UseHttpsRedirection();
 }
 
+// Authentication and authorization see the forwarded scheme. Antiforgery comes after both, so it knows the user.
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseAntiforgery();
+
 app.MapBackplane();
 app.MapDefaultEndpoints();
 app.MapGet("/version", () =>

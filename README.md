@@ -29,6 +29,26 @@ Prerequisites: the .NET 11 SDK, the [Aspire CLI](https://get.aspire.dev) and Doc
 dotnet run --project src/Backplane.AppHost
 ```
 
+Everything requires sign-in. The AppHost starts Keycloak with the realm in
+`src/Backplane.AppHost/realms/backplane-realm.json` and passes its settings to the Host. Sign in as user `dev`
+with the **dev-only** password `dev-only-password`. Keycloak starts fresh each run, so edits to the realm file apply
+on the next run. The realm allows the Host's launch-profile URLs (`http://localhost:5076`, `https://localhost:7220`).
+The sign-in cookies are `Secure`; Chromium and Firefox accept them on `http://localhost`, Safari doesn't, so use
+the `https://localhost:7220` profile there.
+
+## Signing in (any OIDC provider)
+
+The Host signs in against any OpenID Connect provider with the authorization code flow and PKCE. Only
+`/alive` (and `/health` in Development) are anonymous. Outside Development the Host refuses to start when a setting
+is missing or the authority isn't an `https` URL.
+
+| Setting | Purpose |
+|---|---|
+| `Backplane__Authentication__Oidc__Authority` | The provider's issuer URL. |
+| `Backplane__Authentication__Oidc__ClientId` | The client registered for Backplane. Its redirect URI is `/signin-oidc` and its post-logout URI is `/signout-callback-oidc` on your host. |
+| `Backplane__Authentication__Oidc__ClientSecret` | The client secret. Environment variable or user-secrets only, never a committed file. |
+| `Backplane__Authentication__Oidc__Scopes` | Optional. Default `openid profile email`. |
+
 ## Running as a container
 
 The image is built by the .NET SDK (no Dockerfile), runs as a non-root user and listens on HTTP port 8080.
